@@ -67,7 +67,7 @@ var _a, _b, _c, _d;
         break;
       case "heal":
         Snd.play("merge", 3);
-        txt(G.x, G.y, "+25", "#8bdf4a", 0.5, 1);
+        txt(G.x, G.y, "+" + (e.c || 25), "#8bdf4a", 0.5, 1);
         ring(G.x, G.y, 1.2, "#8bdf4a");
         break;
       case "mag":
@@ -454,6 +454,30 @@ var _a, _b, _c, _d;
         x.restore();
       }
     }
+    const hu = G.w.find((q) => q.k === "tortilla" && q.pl === "huarache");
+    if (hu && !(hu.seal > 0)) for (let i = 0; i < 8; i++) {
+      const [a, b2] = S.gira(G, i), X = px(a), Y = py(b2), z = S.wa(G, hu) * u * 0.4;
+      x.fillStyle = "rgba(255,110,20,.45)";
+      x.beginPath();
+      x.arc(X, Y, z * 1.25, 0, TAU);
+      x.fill();
+      x.fillStyle = "#c9975a";
+      x.beginPath();
+      x.ellipse(X, Y + z * 0.12, z, z * 0.8, 0, 0, TAU);
+      x.fill();
+      x.fillStyle = "#f8dfae";
+      x.beginPath();
+      x.ellipse(X, Y, z, z * 0.8, 0, 0, TAU);
+      x.fill();
+      x.fillStyle = "#d42a1c";
+      x.beginPath();
+      x.ellipse(X, Y, z * 0.6, z * 0.42, 0, 0, TAU);
+      x.fill();
+      x.fillStyle = "#8bc53f";
+      x.beginPath();
+      x.arc(X + z * 0.2, Y - z * 0.1, z * 0.15, 0, TAU);
+      x.fill();
+    }
     for (const s of G.sh) {
       if (s.u < 0) continue;
       const X = px(s.x), Y = py(s.y) - (s.z || 0) * u;
@@ -722,6 +746,11 @@ var _a, _b, _c, _d;
       wr("Las armas atacan solas", w / 2, h * 0.7 + 28 * d, Math.min(17 * d, w * 0.042), "#ffc928", "800");
     }
   }, tag2 = function(o) {
+    if (o.t === "f") return "\xA1PLATILLO LEGENDARIO! Libera un espacio de arma y suma uno de ingrediente";
+    if (o.t === "t") {
+      const n = G.tr[o.k] || 0;
+      return "Trato de madrugada" + (n ? ". Llevas " + n : "");
+    }
     if (o.t === "e") return M.known[o.k] ? "\xA1Receta lista!" : "\xA1RECETA SECRETA!";
     if (o.t === "x") return "";
     const mx = o.t === "w" ? S.LW : S.LP, a = o.lv === 1 ? "Nuevo" + (o.t === "w" ? " \xB7 arma" : " \xB7 ingrediente") : "Nivel " + o.lv + (o.lv === mx ? " \xB7 m\xE1ximo" : "");
@@ -735,13 +764,20 @@ var _a, _b, _c, _d;
     return a + (r ? ". " + r : "");
   }, level2 = function() {
     Snd.play("level");
-    open(`<h2>Nivel ${G.lv - G.lvq + 1}</h2><div class="pick">${G.off.map((o, i) => `<button class="pk ${o.t}" data-o="${i}"><canvas data-i="${o.k}"></canvas><b>${nm(o)}</b>${S.desc(o)}<em>${tag2(o)}</em></button>`).join("")}</div><div class="row"><button id="b1" ${G.rr ? "" : "disabled"}>\xC9chame otras (${G.rr})</button></div>`, "lv");
+    open(`<h2>Nivel ${G.lv - G.lvq + 1}</h2><div class="pick">${G.off.map((o, i) => `<button class="pk ${o.t === "f" ? "e" : o.t}" data-o="${i}">${o.t === "f" ? `<span class="du"><canvas data-i="${o.k}"></canvas><canvas data-i="${o.k2}"></canvas></span>` : `<canvas data-i="${o.t === "t" ? TR[o.k].i : o.k}"></canvas>`}<b>${nm(o)}</b><span>${o.t === "t" ? `<strong style="color:#1d6b2a">${TR[o.k].g}</strong><br>Pero ${TR[o.k].p}` : S.desc(o)}</span><em>${tag2(o)}</em></button>`).join("")}</div><div class="row"><button id="b1" ${G.rr ? "" : "disabled"}>\xC9chame otras (${G.rr})</button>${G.off.every((o) => o.t === "t") ? '<button id="b2">Sin trato, as\xED estoy bien</button>' : ""}</div>`, "lv");
     const t0 = performance.now();
     $("bx").querySelectorAll("[data-o]").forEach((b) => b.onclick = () => {
       if (performance.now() - t0 < 320) return;
       const o = G.off[b.dataset.o];
       S.choose(G, +b.dataset.o);
       if (o.t === "e") return evolved2(o.k, next);
+      if (o.t === "f") return served2(o, next);
+      Snd.play("card");
+      next();
+    });
+    on("b2", () => {
+      if (performance.now() - t0 < 320) return;
+      S.choose(G, -1);
       Snd.play("card");
       next();
     });
@@ -763,6 +799,25 @@ var _a, _b, _c, _d;
       spark(G.x, G.y, 50, Art.PC, 8, 0.1);
       f();
     });
+  }, served2 = function(o, f) {
+    const first = o.id !== "combinado" && !M.plat[o.id];
+    if (o.id !== "combinado") M.plat[o.id] = 1;
+    saveM();
+    Snd.play("evolve");
+    const e = PL[o.id];
+    open(`<h2 style="color:var(--ma)">${first ? "\xA1Platillo descubierto!" : "\xA1Platillo servido!"}</h2><div style="display:flex;justify-content:center;align-items:center;gap:8px;font:400 34px Chango"><canvas data-i="${o.k}" style="width:110px;height:110px"></canvas>+<canvas data-i="${o.k2}" style="width:110px;height:110px"></canvas></div><h2>${e.n}</h2><p>${e.t}</p><p><b>Las dos armas pegan 45% m\xE1s. Te queda un espacio libre de arma y otro de ingrediente.</b></p><button id="b0" class="go">Buen provecho, cabrones</button>`);
+    const t0 = performance.now();
+    on("b0", () => {
+      if (performance.now() - t0 < 400) return;
+      shout(e.n, "", 1.6);
+      flash = 0.5;
+      fc = "255,250,230";
+      ring(G.x, G.y, 7, "#ffc928", 0.8, 1);
+      ring(G.x, G.y, 4.5, "#ff6fb0", 0.6, 1);
+      spark(G.x, G.y, 70, Art.PC, 10, 0.12);
+      sh(0.3);
+      f();
+    });
   }, chest2 = function() {
     const { got, c } = S.chest(G), all = [...Object.keys(W), ...Object.keys(P)];
     open(`<h2>Hielera de tesoros</h2><div id="rl" style="display:flex;justify-content:center;flex-wrap:wrap;gap:8px">${(got.length ? got : [0]).map(() => '<canvas width="160" height="160" style="width:92px;height:92px;background:var(--pl2);border-radius:16px"></canvas>').join("")}</div><div class="list" id="rs"></div><button id="b0" class="go" hidden>\xD3rale</button>`);
@@ -780,7 +835,7 @@ var _a, _b, _c, _d;
         const X = q.getContext("2d");
         X.clearRect(0, 0, 160, 160);
         Art.tower(X, fin ? ((_a2 = got[i]) == null ? void 0 : _a2.k) || "feria" : pick(all), 80, 84, 130, 1);
-        if (fin) q.style.background = ((_b2 = got[i]) == null ? void 0 : _b2.t) === "e" ? "var(--ma)" : "var(--ro)";
+        if (fin) q.style.background = "ef".includes(((_b2 = got[i]) == null ? void 0 : _b2.t) || "-") ? "var(--ma)" : "var(--ro)";
       });
       Snd.play(fin ? "win" : "drum");
       if (fin) {
@@ -792,7 +847,8 @@ var _a, _b, _c, _d;
     }, 75);
     on("b0", () => {
       const e = got.find((o) => o.t === "e");
-      e ? evolved2(e.k, next) : next();
+      const p = got.find((o) => o.t === "f");
+      e ? evolved2(e.k, next) : p ? served2(p, next) : next();
     });
   }, menu2 = function() {
     if (!G || G.phase !== "play") return;
@@ -816,16 +872,35 @@ var _a, _b, _c, _d;
     });
   }, book2 = function(bk) {
     const ks = Object.keys(W), n = ks.filter((k) => M.known[k]).length;
-    open(`<h2>Recetario</h2><p>${n} de ${ks.length}. Lleva un arma al nivel ${S.LW}, consigue su ingrediente y en tu siguiente nivel sale la receta.</p><div class="list">${ks.map((k) => M.known[k] ? `<div class="rc"><canvas data-i="${k}"></canvas><canvas data-i="${W[k].ev.p}"></canvas><span><b>${W[k].ev.n}</b>${W[k].ev.t}</span></div>` : `<div class="rc u"><span><b>\xBF?</b>${W[k].ev.h}</span></div>`).join("")}</div><button id="b0" data-esc="1" class="go">Volver</button>`);
+    open(`<h2>Recetario</h2><p>${n} de ${ks.length}. Lleva un arma al nivel ${S.LW}, consigue su ingrediente y en tu siguiente nivel sale la receta.</p><div class="list">${ks.map((k) => M.known[k] ? `<div class="rc"><canvas data-i="${k}"></canvas><canvas data-i="${W[k].ev.p}"></canvas><span><b>${W[k].ev.n}</b>${W[k].ev.t}</span></div>` : `<div class="rc u"><span><b>\xBF?</b>${W[k].ev.h}</span></div>`).join("")}</div><h2 style="font-size:26px;margin-top:10px">Platillos legendarios</h2><p>${Object.keys(M.plat).length} de ${Object.keys(PL).length - 1}. Cuando ya evolucionaste dos recetas que se llevan, se sirven en un solo plato.</p><div class="list">${Object.keys(PL).filter((k) => PL[k].a).map((k) => M.plat[k] ? `<div class="rc"><canvas data-i="${PL[k].a}"></canvas><canvas data-i="${PL[k].b}"></canvas><span><b>${PL[k].n}</b>${PL[k].t}</span></div>` : `<div class="rc u"><span><b>\xBF?</b>${PL[k].h}</span></div>`).join("")}</div><button id="b0" data-esc="1" class="go">Volver</button>`);
     on("b0", bk || (() => $("ov").hidden = true));
   }, lib2 = function() {
-    open(`<h2>La Libreta</h2><p>Mejoras para siempre. Traes <b>$${Math.floor(M.coin)}</b>.</p><div class="list">${Object.keys(LIB).map((k) => {
+    open(`<h2>La Libreta</h2><p>Traes <b>$${Math.floor(M.coin)}</b>.</p><h2 style="font-size:22px">Antojos de la noche</h2><p>Hasta 2. Duran solo tu siguiente noche. Toca otra vez para que te regresen la feria.</p><div class="list">${Object.keys(ANT).map((k) => {
+      const on2 = M.ant.includes(k);
+      return `<button class="rc" data-a="${k}" ${!on2 && (M.ant.length > 1 || M.coin < ANT[k].c) ? "disabled" : ""} style="${on2 ? "background:var(--ro)" : ""}"><canvas data-i="${ANT[k].i}"></canvas><span><b>${ANT[k].n}</b>${ANT[k].t}</span><strong>${on2 ? "Pedido" : "$" + ANT[k].c}</strong></button>`;
+    }).join("")}</div><h2 style="font-size:22px">Mejoras para siempre</h2><div class="list">${Object.keys(LIB).map((k) => {
       const v = M.lib[k] || 0, f = v >= LIB[k].m;
       return `<button class="rc" data-l="${k}" ${f || M.coin < pr(k) ? "disabled" : ""}><span><b>${LIB[k].n} ${v}/${LIB[k].m}</b>${LIB[k].t}</span><strong>${f ? "Listo" : "$" + pr(k)}</strong></button>`;
     }).join("")}</div><button id="b0" data-esc="1" class="go">Volver</button>`);
     on("b0", () => {
       $("ov").hidden = true;
       title2();
+    });
+    $("bx").querySelectorAll("[data-a]").forEach((b) => b.onclick = () => {
+      const k = b.dataset.a, y = $("ov").scrollTop, i = M.ant.indexOf(k);
+      if (i >= 0) {
+        M.ant.splice(i, 1);
+        M.coin += ANT[k].c;
+      } else {
+        if (M.ant.length > 1 || M.coin < ANT[k].c) return;
+        M.ant.push(k);
+        M.coin -= ANT[k].c;
+      }
+      saveM();
+      Snd.init();
+      Snd.play("coin");
+      lib2();
+      $("ov").scrollTop = y;
     });
     $("bx").querySelectorAll("[data-l]").forEach((b) => b.onclick = () => {
       const k = b.dataset.l, c = pr(k), y = $("ov").scrollTop;
@@ -856,6 +931,7 @@ var _a, _b, _c, _d;
       M.known[k] = 1;
       G.known[k] = 1;
     });
+    G.newPl.forEach((k) => M.plat[k] = 1);
     const nu = Object.keys(RETO).filter((r) => !M.reto[r] && RETO[r].f(G) >= 1);
     nu.forEach((r) => {
       M.reto[r] = 1;
@@ -865,10 +941,10 @@ var _a, _b, _c, _d;
     saveM();
     killR();
     const cl = Object.keys(RETO).filter((r) => !M.reto[r]).map((r) => [r, RETO[r].f(G)]).sort((a, b) => b[1] - a[1]).slice(0, 2), top = Object.entries(G.by).sort((a, b) => b[1] - a[1]).slice(0, 5), mx = ((_a2 = top[0]) == null ? void 0 : _a2[1]) || 1, K = G.killer, buy = Object.keys(LIB).filter((k) => (M.lib[k] || 0) < LIB[k].m).sort((a, b) => pr(a) - pr(b))[0];
-    open(`<h2>${win ? "\xA1Amaneci\xF3 y sigues en pie, cabr\xF3n!" : pick(["Ya vali\xF3 verga", "Se te apag\xF3 el comal", "Te barrieron la banqueta"])}</h2><p>${win ? "Las 6 de la ma\xF1ana. Ya huele a tamal y la calle es tuya." : `Aguantaste hasta las ${clk(G.t)}${nb ? ", <b>tu mejor noche</b>" : ""}. Te tumb\xF3 <b>${E[K].n.replace(/^(El|La|Los) /, (q) => q.toLowerCase())}</b>. ${E[K].tip || ""}`}</p><div class="st"><div><span>Tiempo</span><span>${dur(G.t)}</span></div><div><span>Tumbados</span><span>${G.kills}</span></div><div><span>Mejor combo</span><span>${G.best}</span></div>${G.mod ? `<div><span>Reto: ${MOD[G.mod].n}</span><span>${G.modok ? "\xA1Cumplido!" : "Falt\xF3 llegar a las " + clk(MOD[G.mod].g)}</span></div>` : ""}<div><span>Feria ganada</span><span>+$${c}</span></div></div>${win ? '<button id="b2" class="ro">Seguir al After</button>' : ""}<div class="row"><button id="b1" class="go">Otra y ya</button><button id="b3">Libreta $${Math.floor(M.coin)}${buy && M.coin >= pr(buy) ? ": te alcanza" : ""}</button><button id="b0">Portada</button></div>
+    open(`<h2>${win ? "\xA1Amaneci\xF3 y sigues en pie, cabr\xF3n!" : pick(["Ya vali\xF3 verga", "Se te apag\xF3 el comal", "Te barrieron la banqueta"])}</h2><p>${win ? "Las 6 de la ma\xF1ana. Ya huele a tamal y la calle es tuya." : `Aguantaste hasta las ${clk(G.t)}${nb ? ", <b>tu mejor noche</b>" : ""}. Te tumb\xF3 <b>${E[K].n.replace(/^(El|La|Los) /, (q) => q.toLowerCase())}</b>. ${E[K].tip || ""}`}</p><div class="st"><div><span>Tiempo</span><span>${dur(G.t)}</span></div><div><span>Tumbados</span><span>${G.kills}</span></div><div><span>Mejor combo</span><span>${G.best}</span></div>${G.mod ? `<div><span>Reto: ${MOD[G.mod].n}</span><span>${G.modok ? "\xA1Cumplido!" : "Falt\xF3 llegar a las " + clk(MOD[G.mod].g)}</span></div>` : ""}${G.pls ? `<div><span>Platillos servidos</span><span>${G.pls}</span></div>` : ""}<div><span>Feria ganada</span><span>+$${c}</span></div></div>${win ? '<button id="b2" class="ro">Seguir al After</button>' : ""}<div class="row"><button id="b1" class="go">Otra y ya</button><button id="b3">Libreta $${Math.floor(M.coin)}${buy && M.coin >= pr(buy) ? ": te alcanza" : ""}</button><button id="b0">Portada</button></div>
 ${nu.length ? '<div class="list">' + nu.map((r) => `<div class="rc" style="background:var(--ro)"><span><b>\xA1Reto! ${RETO[r].t}</b>${RT(r)}</span></div>`).join("") + "</div>" : ""}<div class="list">${top.map(([k, v]) => {
       var _a3;
-      return `<div class="rc"><canvas data-i="${W[k] ? k : k === "chancla" ? "abuela" : k === "ardor" ? "habanera" : k === "torito" ? "torito" : "vela"}"></canvas><span><b>${W[k] ? ((_a3 = G.w.find((w2) => w2.k === k)) == null ? void 0 : _a3.ev) ? W[k].ev.n : W[k].n : NM[k] || k}</b><div class="pg"><div style="width:${v / mx * 100}%"></div></div></span></div>`;
+      return `<div class="rc"><canvas data-i="${W[k] ? k : k === "chancla" ? "abuela" : k === "ardor" ? "habanera" : k === "torito" ? "torito" : k === "plato" ? "cohete" : "vela"}"></canvas><span><b>${W[k] ? ((_a3 = G.w.find((w2) => w2.k === k)) == null ? void 0 : _a3.ev) ? W[k].ev.n : W[k].n : NM[k] || k}</b><div class="pg"><div style="width:${v / mx * 100}%"></div></div></span></div>`;
     }).join("")}</div>${cl.length ? '<div class="list">' + cl.map(([r, v]) => `<div class="rc u"><span><b>${RETO[r].t}</b>${RT(r)}<div class="pg"><div style="width:${Math.min(1, v) * 100}%"></div></div></span></div>`).join("") + "</div>" : ""}${sess >= 4 ? "<p>Llevas " + sess + " noches al hilo. Est\xEDrate y toma agua, carnal; la banqueta aqu\xED te espera.</p>" : ""}`);
     Snd.play(win ? "win" : "card");
     const t0 = performance.now(), g = (f) => () => {
@@ -893,7 +969,7 @@ ${nu.length ? '<div class="list">' + nu.map((r) => `<div class="rc" style="backg
     const s = btoa(unescape(encodeURIComponent(JSON.stringify(M))));
     return "BANQUETA1." + s;
   }, uncode2 = function(t) {
-    var _a2, _b2, _c2;
+    var _a2, _b2, _c2, _d2;
     t = t.replace(/\s/g, "");
     if (!t.startsWith("BANQUETA1.")) return null;
     try {
@@ -904,6 +980,10 @@ ${nu.length ? '<div class="list">' + nu.map((r) => `<div class="rc" style="backg
       for (const k in LIB) if ((_a2 = o.lib) == null ? void 0 : _a2[k]) q.lib[k] = n(o.lib[k], 0, LIB[k].m);
       for (const k in W) if ((_b2 = o.known) == null ? void 0 : _b2[k]) q.known[k] = 1;
       for (const k in RETO) if ((_c2 = o.reto) == null ? void 0 : _c2[k]) q.reto[k] = 1;
+      q.plat = {};
+      q.ant = [];
+      for (const k in PL) if (PL[k].a && ((_d2 = o.plat) == null ? void 0 : _d2[k])) q.plat[k] = 1;
+      if (Array.isArray(o.ant)) q.ant = Object.keys(ANT).filter((k) => o.ant.includes(k)).slice(0, 2);
       if (HERO[o.hero]) q.hero = o.hero;
       if (LOOK[o.look]) q.look = o.look;
       return q;
@@ -992,7 +1072,7 @@ ${nu.length ? '<div class="list">' + nu.map((r) => `<div class="rc" style="backg
     $("mn2").className = M.rn ? "on" : "";
     $("cn").hidden = !saved;
     if (saved) $("cn").textContent = "Seguir tu noche (" + clk(saved.t) + " am)";
-    $("pl").textContent = saved ? "Empezar otra" : "Salir a la calle";
+    $("pl").innerHTML = (saved ? "Empezar otra" : "Salir a la calle") + (M.ant.length ? `<small>Con ${M.ant.map((k) => ANT[k].n.toLowerCase()).join(" y ")}</small>` : "");
     $("hs").querySelectorAll("button").forEach((b) => b.onclick = () => {
       M.hero = b.dataset.h;
       title2();
@@ -1019,10 +1099,12 @@ ${nu.length ? '<div class="list">' + nu.map((r) => `<div class="rc" style="backg
   }, run2 = function() {
     M.runs++;
     if (!okH(M.hero)) M.hero = "chuy";
-    saveM();
     killR();
-    G = S.newRun(opt());
+    G = S.newRun({ ...opt(), ant: M.ant });
+    M.ant = [];
+    saveM();
     begin2();
+    saveR();
     if (G.mod) shout(MOD[G.mod].n, MOD[G.mod].t + " Llega a las " + clk(MOD[G.mod].g) + " am.", 3);
     else if (M.runs > 1) shout("3:00 am", HERO[G.hero].n + " sale a " + MAPS[G.map].n, 1.6);
   }, hud2 = function() {
@@ -1041,10 +1123,10 @@ ${nu.length ? '<div class="list">' + nu.map((r) => `<div class="rc" style="backg
     }
     $("ch").firstElementChild.style.transform = "scaleY(" + G.chan + ")";
     $("ch").classList.toggle("on", G.chan >= 1);
-    const q = JSON.stringify([G.w.map((w2) => [w2.k, w2.lv, w2.ev, w2.seal > 0]), G.p]);
+    const q = JSON.stringify([G.w.map((w2) => [w2.k, w2.lv, w2.ev, w2.pl, w2.seal > 0]), G.p]);
     if (q !== kS) {
       kS = q;
-      $("sl").innerHTML = "<div>" + G.w.map((w2) => `<i class="${w2.lv >= S.LW ? "mx" : ""} ${w2.ev ? "ev" : ""} ${w2.seal > 0 ? "se" : ""}"><canvas data-i="${w2.k}"></canvas><b>${w2.ev ? "" : w2.lv}</b></i>`).join("") + "</div><div>" + G.p.map((p) => `<i class="${p.lv >= S.LP ? "mx" : ""}"><canvas data-i="${p.k}"></canvas><b>${p.lv}</b></i>`).join("") + "</div>";
+      $("sl").innerHTML = "<div>" + G.w.filter((w2) => !w2.sec).map((w2) => `<i class="${w2.lv >= S.LW ? "mx" : ""} ${w2.pl ? "pl" : w2.ev ? "ev" : ""} ${w2.seal > 0 ? "se" : ""}"><canvas data-i="${w2.k}"></canvas>${w2.pl ? `<canvas class="s2" data-i="${mate(w2).k}"></canvas>` : ""}<b>${w2.ev ? "" : w2.lv}</b></i>`).join("") + "</div><div>" + G.p.map((p) => `<i class="${p.lv >= S.LP ? "mx" : ""}"><canvas data-i="${p.k}"></canvas><b>${p.lv}</b></i>`).join("") + "</div>";
       icons($("sl"));
     }
   }, loop2 = function(now) {
@@ -1108,8 +1190,8 @@ ${nu.length ? '<div class="list">' + nu.map((r) => `<div class="rc" style="backg
       }
     }
   };
-  var size = size2, drain = drain2, draw = draw2, tag = tag2, level = level2, evolved = evolved2, chest = chest2, menu = menu2, book = book2, lib = lib2, retos = retos2, end = end2, code = code2, uncode = uncode2, mas = mas2, noche = noche2, title = title2, begin = begin2, run = run2, hud = hud2, loop = loop2;
-  const $ = (i) => document.getElementById(i), RM = matchMedia("(prefers-reduced-motion:reduce)").matches, TAU = Math.PI * 2, { W, P, HERO, LIB, RETO, E, MOD, MAPS } = S, pick = (a) => a[Math.random() * a.length | 0], hyp = Math.hypot;
+  var size = size2, drain = drain2, draw = draw2, tag = tag2, level = level2, evolved = evolved2, served = served2, chest = chest2, menu = menu2, book = book2, lib = lib2, retos = retos2, end = end2, code = code2, uncode = uncode2, mas = mas2, noche = noche2, title = title2, begin = begin2, run = run2, hud = hud2, loop = loop2;
+  const $ = (i) => document.getElementById(i), RM = matchMedia("(prefers-reduced-motion:reduce)").matches, TAU = Math.PI * 2, { W, P, HERO, LIB, RETO, E, MOD, MAPS, PL, TR, ANT } = S, pick = (a) => a[Math.random() * a.length | 0], hyp = Math.hypot;
   const ls = { get(k) {
     try {
       return JSON.parse(localStorage.getItem(k));
@@ -1122,7 +1204,7 @@ ${nu.length ? '<div class="list">' + nu.map((r) => `<div class="rc" style="backg
     } catch {
     }
   } };
-  const M0 = { coin: 0, lib: {}, known: {}, reto: {}, runs: 0, bt: 0, bk: 0, pic: 0, selPic: 0, hero: "chuy", snd: true, mus: true, num: true, map: 0, est: 0, mi: 0, look: "", rn: false };
+  const M0 = { coin: 0, lib: {}, known: {}, reto: {}, runs: 0, bt: 0, bk: 0, pic: 0, selPic: 0, hero: "chuy", snd: true, mus: true, num: true, map: 0, est: 0, mi: 0, look: "", rn: false, plat: {}, ant: [] };
   const LOOK = { lentes: ["Lentes oscuros", 1], navidad: ["Gorro navide\xF1o", 2], mariachi: ["Sombrero de charro", 3], luchador: ["M\xE1scara de luchador", 5], dj: ["Aud\xEDfonos de sonidero", 7], corona: ["Corona de la banqueta", 10] }, MK = Object.keys(MOD);
   const hoy = () => {
     const q = /* @__PURE__ */ new Date();
@@ -1132,7 +1214,7 @@ ${nu.length ? '<div class="list">' + nu.map((r) => `<div class="rc" style="backg
   const saveM = () => ls.set("ub-meta", M), rw = (id) => Object.keys(RETO).filter((r) => M.reto[r]).some((r) => RETO[r].r.split(",").includes(id));
   const okSet = () => ({ w: Object.keys(W).filter((k) => !W[k].lock || rw("w:" + k)), p: Object.keys(P).filter((k) => !P[k].lock || rw("p:" + k)) }), okH = (k) => !HERO[k].lock || rw("h:" + k);
   const cv = $("cv"), x = cv.getContext("2d"), blk = [];
-  const NM = { chancla: "La chancla", ardor: "El ardor", santo: "El santo", torito: "El torito" }, WI = { machete: "machete", taco: "taco", feria: "feria" };
+  const NM = { chancla: "La chancla", ardor: "El ardor", santo: "El santo", plato: "La Fiesta patronal", torito: "El torito" }, WI = { machete: "machete", taco: "taco", feria: "feria" };
   const icons = (r) => r.querySelectorAll("canvas[data-i]").forEach((c) => {
     c.width = c.height = 160;
     const q = c.getContext("2d"), i = c.dataset.i;
@@ -1281,12 +1363,13 @@ ${nu.length ? '<div class="list">' + nu.map((r) => `<div class="rc" style="backg
     const b = $(id);
     if (b) b.onclick = f;
   };
-  const nm = (o) => o.t === "e" ? W[o.k].ev.n : o.t === "w" ? W[o.k].n : o.t === "p" ? P[o.k].n : o.k === "taco" ? "Un taquito" : "Feria";
+  const wnm = (w2) => w2.pl ? w2.pl === "combinado" ? "Plato combinado" : PL[w2.pl].n : w2.ev ? W[w2.k].ev.n : W[w2.k].n;
+  const nm = (o) => o.t === "f" ? PL[o.id].n : o.t === "t" ? TR[o.k].n : o.t === "e" ? W[o.k].ev.n : o.t === "w" ? W[o.k].n : o.t === "p" ? P[o.k].n : o.k === "taco" ? "Un taquito" : "Feria";
   const next = () => {
     if (G.phase === "level") level2();
     else close();
   };
-  const rows = () => G.w.map((w2) => `<div class="rc"><canvas data-i="${w2.k}"></canvas><span><b>${w2.ev ? W[w2.k].ev.n : W[w2.k].n}, nivel ${w2.lv}${w2.lv >= S.LW ? " (m\xE1ximo)" : ""}</b>${w2.ev ? W[w2.k].ev.t : W[w2.k].t}</span></div>`).join("") + G.p.map((p) => `<div class="rc"><canvas data-i="${p.k}"></canvas><span><b>${P[p.k].n}, nivel ${p.lv}</b>${P[p.k].t} por nivel</span></div>`).join("");
+  const mate = (w2) => G.w.find((q) => q.sec === w2.k) || w2, rows = () => G.w.filter((w2) => !w2.sec).map((w2) => `<div class="rc"><canvas data-i="${w2.k}"></canvas>${w2.pl ? `<canvas data-i="${mate(w2).k}"></canvas>` : ""}<span><b>${wnm(w2)}${w2.pl ? "" : ", nivel " + w2.lv + (w2.lv >= S.LW ? " (m\xE1ximo)" : "")}</b>${w2.pl ? PL[w2.pl].t : w2.ev ? W[w2.k].ev.t : W[w2.k].t}</span></div>`).join("") + G.p.map((p) => `<div class="rc"><canvas data-i="${p.k}"></canvas><span><b>${P[p.k].n}, nivel ${p.lv}</b>${P[p.k].t} por nivel</span></div>`).join("") + Object.keys(G.tr).map((k) => `<div class="rc"><canvas data-i="${TR[k].i}"></canvas><span><b>Trato: ${TR[k].n} \xD7${G.tr[k]}</b>${TR[k].g}, pero ${TR[k].p}</span></div>`).join("");
   const pr = (k) => {
     const v = M.lib[k] || 0, c = LIB[k].c * Math.pow(1.7, v);
     return Math.round(c / 5) * 5;
