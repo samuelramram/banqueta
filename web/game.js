@@ -23,11 +23,11 @@ var _a, _b, _c, _d;
       case "hit":
         hits++;
         if (e.cr) {
-          if (M.num) txt(e.x, e.y, Math.round(e.d) + "!", "#ffc928", 0.42, 0.6);
+          if (M.num && Math.random() < (hits > 6 ? 0.15 : 0.6)) txt(e.x, e.y, Math.round(e.d) + "!", "#ffc928", 0.33, 0.5);
           Snd.play("crit");
           if (hits < 9) spark(e.x, e.y, 3, "#ffc928");
         } else {
-          if (M.num && (Math.random() < 0.3 || e.d > 40)) txt(e.x, e.y, Math.round(e.d), "#fff", 0.26, 0.45);
+          if (M.num && Math.random() < (hits > 6 ? 0.05 : 0.25)) txt(e.x, e.y, Math.round(e.d), "#fff", 0.26, 0.45);
           Snd.play("hit");
         }
         break;
@@ -35,7 +35,7 @@ var _a, _b, _c, _d;
         spark(e.x, e.y, Math.min(3 + e.combo / 25, 9) + (e.boss ? 50 : e.el ? 20 : 0), ["#d42a1c", "#ff6a4a", "#8bc53f"], 2.4 + Math.min(e.combo, 200) * 0.01, 0.07);
         if (dead.length < 60) dead.push({ x: e.x, y: e.y, id: e.id, t: 0.22 });
         Snd.play("kill", Math.min(24, e.combo / 6 | 0));
-        if (YELL[e.combo] && !e.boss) shout(YELL[e.combo], e.combo === 100 ? "Seis segundos de ataque al doble" : "Combo de " + e.combo);
+        if (YELL[e.combo] && !e.boss) shout(YELL[e.combo], [100, 250, 500, 1e3].includes(e.combo) ? "Fiebre: atacas al doble por 6 segundos" : "Combo de " + e.combo);
         if (e.id === "dorado") {
           shout("\xA1CAY\xD3 LA QUINCENA!", "Recoge la feria antes de que se arrepienta");
           Snd.play("win");
@@ -124,17 +124,79 @@ var _a, _b, _c, _d;
         rg.push({ x: e.x, y: e.y, r: 1, c: "#19cdbb", t: 0.22, T: 0.22 });
         Snd.play("hit");
         break;
-      case "ult":
+      case "ult": {
+        const h2 = e.h;
         stop = 0.08;
         sh(0.42);
-        flash = 0.4;
-        fc = "255,250,230";
-        Snd.play("chan");
-        ring(G.x, G.y, e.r, "#19cdbb", 0.5, 1);
+        flash = 0.35;
+        fc = h2 === "guera" ? "255,140,40" : "255,250,230";
+        Snd.play(h2 === "guera" || h2 === "catrin" ? "boom" : "chan");
+        const c = { guera: "#ff7a1a", catrin: "#e5197d" }[h2] || "#19cdbb";
+        ring(G.x, G.y, e.r, c, 0.5, 1);
         ring(G.x, G.y, e.r, "#fff", 0.6);
-        sp.push({ x: G.x, y: G.y, t: 0.55 });
-        spark(G.x, G.y, 40, ["#19cdbb", "#fff", "#e5197d"], 9, 0.1);
-        txt(G.x, G.y - 0.6, pick(["\xA1TOMEN, CABRONES!", "\xA1PLAAAF!", "\xA1A DORMIR!"]), "#fff", 0.6, 1.1);
+        if (h2 === "chuy") sp.push({ x: G.x, y: G.y, t: 0.55 });
+        spark(G.x, G.y, 40, h2 === "guera" ? ["#ff7a1a", "#ffe04a", "#d42a1c"] : [c, "#fff", "#e5197d"], 9, 0.1);
+        txt(G.x, G.y - 0.6, pick(h2 === "guera" ? ["\xA1ARDAN, CABRONES!", "\xA1A LA LUMBRE!"] : h2 === "catrin" ? ["\xA1A BAILAR, CABRONES!", "\xA1YA LES TOCABA!"] : h2 === "concha" ? ["\xA1LES VA A LLOVER!", "\xA1YA ME HARTARON!"] : ["\xA1TOMEN, CABRONES!", "\xA1PLAAAF!", "\xA1A DORMIR!"]), "#fff", 0.6, 1.1);
+        break;
+      }
+      case "dash":
+        sh(0.25);
+        Snd.play("chan");
+        txt(G.x, G.y - 0.6, pick(["\xA1\xC1BRANSE A LA VERGA!", "\xA1AH\xCD VOY!"]), "#fff", 0.6, 1);
+        break;
+      case "cae":
+        rg.push({ x: e.x, y: e.y, r: 1.5, c: "#19cdbb", t: 0.3, T: 0.3, f: 1 });
+        if (sp.length < 14) sp.push({ x: e.x, y: e.y, t: 0.5, z: 0.35 });
+        sh(0.1);
+        Snd.play("chan");
+        break;
+      case "ultres":
+        txt(G.x, G.y - 1.3, (e.n ? e.n + (e.n > 1 ? " tumbados" : " tumbado") : e.g + " golpeados") + (e.b >= 0 ? " \xB7 jefe \u2212" + Math.round(e.b * 100) + "%" : ""), "#7ff0e4", 0.5, 1.7);
+        break;
+      case "block":
+        spark(e.x, e.y, 7, ["#ff6fb0", "#fff"], 4);
+        txt(e.x, e.y, "\xA1Tapado!", "#ff8fc4", 0.32, 0.6);
+        Snd.play("hit");
+        break;
+      case "sweep":
+        Snd.play("swish");
+        break;
+      case "auxilio":
+        shout("\xA1Un chal\xE1n en apuros!", "Llega con " + e.n + " y qu\xE9date a su lado", 2.8, "#b9e670");
+        Snd.play("seal");
+        break;
+      case "chalan":
+        shout("\xA1" + e.n + " se une!", "Si aguanta sin caer, sube de rango", 2.6, "#b9e670");
+        Snd.play("recipe");
+        ring(G.al.x, G.al.y, 3, "#b9e670", 0.6, 1);
+        break;
+      case "alfue":
+        shout("Se lo llevaron", "Luego aparece otro", 1.4);
+        break;
+      case "rango":
+        shout("\xA1" + e.n + " ya es " + RK[e.rk][0] + "!", RK[e.rk][1], 2.4, "#b9e670");
+        Snd.play("evolve");
+        ring(e.x, e.y, 3, "#ffc928", 0.6, 1);
+        spark(e.x, e.y, 30, Art.PC, 6, 0.09);
+        break;
+      case "alcae":
+        shout("\xA1Cay\xF3 " + e.n + "!", e.b ? "Pierde un rango y vuelve en 9 segundos" : "Vuelve en 9 segundos", 1.8, "#ff6fb0");
+        Snd.play("hurt");
+        break;
+      case "grito":
+        ring(e.x, e.y, 3.2, "#b9e670", 0.4);
+        txt(e.x, e.y - 0.4, "\xA1\xD3RALE!", "#b9e670", 0.5, 0.9);
+        Snd.play("bark");
+        break;
+      case "ofr":
+        shout("Apareci\xF3 una ofrenda", "Aguanta adentro 3 segundos: cura y carga la chancla", 2.4, "#ffb93a");
+        Snd.play("recipe");
+        break;
+      case "ofrok":
+        Snd.play("evolve");
+        ring(e.x, e.y, 5, "#ffb93a", 0.7, 1);
+        spark(e.x, e.y, 40, ["#ff9a14", "#ffb93a", "#fff"], 7, 0.1);
+        txt(G.x, G.y, "+30", "#8bdf4a", 0.5, 1);
         break;
       case "fever":
         Snd.play("level");
@@ -159,7 +221,7 @@ var _a, _b, _c, _d;
         M.est++;
         M.mi++;
         M.rn = false;
-        const l = Object.keys(LOOK).find((k) => LOOK[k][1] === M.est);
+        const l = Object.keys(LOOK).find((k) => !LOOK[k][2] && LOOK[k][1] === M.est);
         saveM();
         shout("\xA1RETO CUMPLIDO!", "Ganaste una estampa." + (l ? " Nuevo look: " + LOOK[l][0] : " Ya llevas " + M.est), 3);
         Snd.play("evolve");
@@ -218,6 +280,7 @@ var _a, _b, _c, _d;
     }
     G.ev.length = 0;
   }, draw2 = function(dt, now) {
+    var _a2;
     const k = now / 1e3;
     cx += (G.x + G.mx * 0.5 - cx) * Math.min(1, dt * 7);
     cy += (G.y + G.my * 0.5 - cy) * Math.min(1, dt * 7);
@@ -236,7 +299,7 @@ var _a, _b, _c, _d;
     x.fillStyle = n < 0.75 ? `rgba(30,8,70,${0.22 * (1 - n / 0.75)})` : `rgba(255,150,60,${(n - 0.75) * 0.7})`;
     x.fillRect(0, 0, w, h);
     for (const z of G.zn) {
-      x.globalAlpha = Math.min(1, z.t * 2) * 0.55;
+      x.globalAlpha = Math.min(1, z.t * 2) * (G.zn.length > 12 ? 0.26 : 0.5);
       x.fillStyle = "#c4261a";
       x.beginPath();
       x.ellipse(px(z.x), py(z.y), z.r * u, z.r * u * 0.8, 0, 0, TAU);
@@ -313,11 +376,69 @@ var _a, _b, _c, _d;
       }
       x.restore();
     }
+    const tort = (s, X, Y) => {
+      const r = s.r * u;
+      x.save();
+      x.translate(X, Y);
+      if (s.ev) x.globalAlpha = 0.42;
+      if (s.ev) {
+        x.fillStyle = "rgba(255,110,20,.6)";
+        x.beginPath();
+        x.arc(0, 0, r * 1.25, 0, TAU);
+        x.fill();
+      }
+      x.fillStyle = "#c9975a";
+      x.beginPath();
+      x.arc(0, u * 0.05, r, 0, TAU);
+      x.fill();
+      x.fillStyle = "#f8dfae";
+      x.beginPath();
+      x.arc(0, 0, r, 0, TAU);
+      x.fill();
+      x.fillStyle = "#cf9a52";
+      for (let i = 0; i < 3; i++) {
+        x.beginPath();
+        x.arc(Math.cos(k * 22 + i * 2.1) * r * 0.55, Math.sin(k * 22 + i * 2.1) * r * 0.55, r * 0.16, 0, TAU);
+        x.fill();
+      }
+      x.restore();
+    };
+    for (const s of G.sh) if (s.k === "disc" && s.ev && s.u >= 0) {
+      const X = px(s.x), Y = py(s.y);
+      if (vis(X, Y, 1.5)) tort(s, X, Y);
+    }
+    if (G.of) {
+      const o = G.of, X = px(o.x), Y = py(o.y);
+      x.fillStyle = "rgba(255,154,20,.22)";
+      x.beginPath();
+      x.arc(X, Y, 1.7 * u, 0, TAU);
+      x.fill();
+      x.strokeStyle = "#ffb93a";
+      x.lineWidth = u * 0.1;
+      x.beginPath();
+      x.arc(X, Y, 1.7 * u, 0, TAU);
+      x.globalAlpha = 0.5;
+      x.stroke();
+      x.globalAlpha = 1;
+      x.strokeStyle = "#fff";
+      x.beginPath();
+      x.arc(X, Y, 1.7 * u, -1.57, -1.57 + TAU * Math.min(1, o.p / 3.5));
+      x.stroke();
+      Art.icon(x, "vela", X, Y - u * 0.2, u * 1.1, k * 6 | 0);
+      Art.icon(x, "taco", X - u * 0.7, Y + u * 0.3, u * 0.5);
+      Art.icon(x, "cafe", X + u * 0.7, Y + u * 0.3, u * 0.5);
+    }
+    if (G.dash) for (let i = 1; i < 6; i++) {
+      x.globalAlpha = 0.16;
+      Art.enemy(x, G.hero, px(G.x - G.dash.vx * i * 0.025), py(G.y - G.dash.vy * i * 0.025) - u * 0.12, u * 1.02, k * 11, 0, G.fx < 0 ? -1 : 1);
+      x.globalAlpha = 1;
+    }
     const O = [];
     for (const i of G.it) O.push([i.y, i, 0]);
     for (const e of G.es) O.push([e.y + (E[e.k].fly ? 2 : 0), e, 1]);
     for (const o of G.dogs) O.push([o.y, o, 2]);
     O.push([G.y + 1e5, G, 3]);
+    if (G.al && !(G.al.dn > 0)) O.push([G.al.y + 9e4, G.al, 6]);
     for (const s of G.sh) if (s.k === "mine") O.push([s.y, s, 4]);
     for (const q of dead) O.push([q.y, q, 5]);
     O.sort((a, b2) => a[0] - b2[0]);
@@ -401,6 +522,40 @@ var _a, _b, _c, _d;
         x.fillRect(X - hw / 2, Y + u * 0.5, hw, u * 0.13);
         x.fillStyle = G.hp / G.st.hp < 0.3 ? "#ff2a55" : "#8bdf4a";
         x.fillRect(X - hw / 2 + u * 0.03, Y + u * 0.53, (hw - u * 0.06) * Math.max(0, G.hp / G.st.hp), u * 0.07);
+      } else if (t === 6) {
+        x.fillStyle = "rgba(185,230,112,.4)";
+        x.beginPath();
+        x.ellipse(X, Y + u * 0.3, u * 0.42, u * 0.17, 0, 0, TAU);
+        x.fill();
+        if (!(o.inv > 0 && Math.sin(k * 40) > 0.3)) Art.enemy(x, "chalan", X, Y - u * 0.08, u * 1.02, o.w ? k * 14 : o.mv ? k * 11 : 0, 0, o.f);
+        if (o.w) {
+          x.strokeStyle = "#b9e670";
+          x.lineWidth = u * 0.08;
+          x.setLineDash([u * 0.2, u * 0.15]);
+          x.beginPath();
+          x.arc(X, Y, u * 1.5, 0, TAU);
+          x.stroke();
+          x.setLineDash([]);
+          x.strokeStyle = "#fff";
+          x.lineWidth = u * 0.14;
+          x.beginPath();
+          x.arc(X, Y, u * 1.5, -1.57, -1.57 + TAU * Math.min(1, o.p / 1.2));
+          x.stroke();
+        } else {
+          x.fillStyle = "#2b0d22";
+          x.fillRect(X - u * 0.3, Y + u * 0.42, u * 0.6, u * 0.1);
+          x.fillStyle = "#b9e670";
+          x.fillRect(X - u * 0.28, Y + u * 0.44, u * 0.56 * Math.max(0, o.hp / o.mx), u * 0.06);
+          for (let i = 0; i < o.rk; i++) {
+            x.fillStyle = "#ffc928";
+            x.beginPath();
+            for (let j = 0; j < 10; j++) {
+              const q = -1.57 + j * TAU / 10, R = u * (j % 2 ? 0.05 : 0.11);
+              x.lineTo(X + (i - (o.rk - 1) / 2) * u * 0.24 + Math.cos(q) * R, Y - u * 0.78 + Math.sin(q) * R);
+            }
+            x.fill();
+          }
+        }
       } else if (t === 4) {
         if (o.u > 6) {
           x.fillStyle = "rgba(255,60,30," + (0.3 + 0.3 * Math.sin(k * 30)) + ")";
@@ -425,7 +580,9 @@ var _a, _b, _c, _d;
     if (tr && !(tr.seal > 0)) {
       const c = S.orbN(tr);
       for (let i = 0; i < c; i++) {
-        const q = G.orb + i * TAU / c, R = S.orbR(G, tr, i) * u, X = px(G.x) + Math.cos(q) * R, Y = py(G.y) + Math.sin(q) * R, z = S.wa(G, tr) * u * 0.36;
+        const q = G.orb + i * TAU / c, R = S.orbR(G, tr, i) * u;
+        if (S.off(G, tr, i)) continue;
+        const X = px(G.x) + Math.cos(q) * R, Y = py(G.y) + Math.sin(q) * R, z = S.wa(G, tr) * u * 0.36;
         x.save();
         x.translate(X, Y);
         x.rotate(q + 1.57);
@@ -456,6 +613,7 @@ var _a, _b, _c, _d;
     }
     const hu = G.w.find((q) => q.k === "tortilla" && q.pl === "huarache");
     if (hu && !(hu.seal > 0)) for (let i = 0; i < 8; i++) {
+      if (S.off(G, hu, i)) continue;
       const [a, b2] = S.gira(G, i), X = px(a), Y = py(b2), z = S.wa(G, hu) * u * 0.4;
       x.fillStyle = "rgba(255,110,20,.45)";
       x.beginPath();
@@ -483,31 +641,26 @@ var _a, _b, _c, _d;
       const X = px(s.x), Y = py(s.y) - (s.z || 0) * u;
       if (!vis(X, Y, 2)) continue;
       if (s.k === "disc") {
-        const r = s.r * u;
+        if (!s.ev) tort(s, X, Y);
+      } else if (s.k === "broom") {
+        const an = Math.atan2(s.vy, s.vx), q = s.u / s.T;
         x.save();
         x.translate(X, Y);
-        if (s.ev) x.globalAlpha = 0.62;
-        if (s.ev) {
-          x.fillStyle = "rgba(255,110,20,.6)";
-          x.beginPath();
-          x.arc(0, 0, r * 1.25, 0, TAU);
-          x.fill();
-        }
-        x.fillStyle = "#c9975a";
+        x.rotate(an);
+        x.globalAlpha = 1 - q * 0.6;
+        x.strokeStyle = s.ev ? "#ff8a2a" : "#ffe9b8";
+        x.lineWidth = u * 0.28;
+        x.lineCap = "round";
         x.beginPath();
-        x.arc(0, u * 0.05, r, 0, TAU);
-        x.fill();
-        x.fillStyle = "#f8dfae";
+        x.arc(-s.r * u, 0, s.r * u * 1.35, -0.85, 0.85);
+        x.stroke();
+        x.strokeStyle = "#c98a45";
+        x.lineWidth = u * 0.08;
         x.beginPath();
-        x.arc(0, 0, r, 0, TAU);
-        x.fill();
-        x.fillStyle = "#cf9a52";
-        for (let i = 0; i < 3; i++) {
-          x.beginPath();
-          x.arc(Math.cos(k * 22 + i * 2.1) * r * 0.55, Math.sin(k * 22 + i * 2.1) * r * 0.55, r * 0.16, 0, TAU);
-          x.fill();
-        }
+        x.arc(-s.r * u * 1.2, 0, s.r * u * 1.35, -0.8, 0.8);
+        x.stroke();
         x.restore();
+        x.globalAlpha = 1;
       } else if (s.k === "corn") {
         x.fillStyle = "#2b0d22";
         x.beginPath();
@@ -596,7 +749,7 @@ var _a, _b, _c, _d;
     sp = sp.filter((s) => (s.t -= dt) > 0);
     for (const s of sp) {
       x.globalAlpha = Math.min(1, s.t * 4);
-      Art.chanS(x, px(s.x), py(s.y) - Math.max(0, s.t - 0.4) * u * 30, u * 6.5, 0.4);
+      Art.chanS(x, px(s.x), py(s.y) - Math.max(0, s.t - 0.4) * u * 30, u * 6.5 * (s.z || 1), 0.4);
     }
     x.globalAlpha = 1;
     pa = pa.filter((p) => (p.t -= dt) > 0);
@@ -630,7 +783,7 @@ var _a, _b, _c, _d;
       x.fillStyle = gr;
       x.fillRect(0, 0, w, h);
     }
-    for (const o of [...G.it.filter((i) => i.k === "chest").map((i) => [i, "#19cdbb"]), ...G.es.filter((e) => e.k === "dorado" || E[e.k].boss).map((e) => [e, e.k === "dorado" ? "#ffc928" : "#ff2a55"])]) {
+    for (const o of [...G.it.filter((i) => i.k === "chest").map((i) => [i, "#19cdbb"]), ...((_a2 = G.al) == null ? void 0 : _a2.w) ? [[G.al, "#b9e670"]] : [], ...G.of ? [[G.of, "#ffb93a"]] : [], ...G.es.filter((e) => e.k === "dorado" || E[e.k].boss).map((e) => [e, e.k === "dorado" ? "#ffc928" : "#ff2a55"])]) {
       const X = px(o[0].x), Y = py(o[0].y);
       if (vis(X, Y, -0.2)) continue;
       const a = Math.atan2(Y - h / 2, X - w / 2), R = Math.min(w, h) * 0.42;
@@ -704,7 +857,7 @@ var _a, _b, _c, _d;
       big.d -= dt;
       if (big.d <= 0) big = null;
       else {
-        const q = big.D - big.d, z = RM ? 1 : q < 0.1 ? 0.5 + q * 6.5 : 1 + Math.max(0, 0.15 - (q - 0.1)), Y = h * 0.27, B = Math.min(w * 0.92, 760 * d), s = Math.min(34 * d, w * 0.085);
+        const q = big.D - big.d, z = RM ? 1 : q < 0.1 ? 0.5 + q * 6.5 : 1 + Math.max(0, 0.15 - (q - 0.1)), Y = Math.max(h * 0.27, w < 700 * d ? 292 * d : 0), B = Math.min(w * 0.92, 760 * d), s = Math.min(34 * d, w * 0.085);
         x.globalAlpha = Math.min(1, big.d * 3);
         wr(big.t, w / 2, Y, s * z, big.c, "400", B);
         if (big.s) {
@@ -720,12 +873,22 @@ var _a, _b, _c, _d;
         x.globalAlpha = 1;
       }
     }
-    if (G.combo >= 10) {
-      const s = (22 + Math.min(G.combo, 300) * 0.06) * d;
+    if (G.combo >= 10 || G.fever > 0) {
+      const nar = w < 700 * d, X = w - 12 * d, Y = (nar ? 210 : 118) * d, s = (20 + Math.min(G.combo, 300) * 0.03) * d;
       x.textAlign = "right";
-      wr("x" + G.combo, w - 14 * d, 128 * d, s, G.combo >= 100 ? "#ff6fb0" : "#ffc928", "400");
-      x.fillStyle = "#ffc928";
-      x.fillRect(w - 14 * d - 70 * d * G.ct / (G.cw || 2.4), 146 * d, 70 * d * G.ct / (G.cw || 2.4), 4 * d);
+      if (G.combo >= 10) wr("x" + G.combo, X, Y, s, G.fever > 0 ? "#ff6fb0" : "#ffc928", "400");
+      x.fillStyle = "#2b0d22";
+      x.fillRect(X - 86 * d, Y + 16 * d, 86 * d, 7 * d);
+      if (G.fever > 0) {
+        x.fillStyle = "#ff6fb0";
+        x.fillRect(X - 84 * d, Y + 18 * d, 82 * d * Math.min(1, G.fever / 6), 3 * d);
+        wr("\xA1FIEBRE! ataque x2", X, Y + 34 * d, 13 * d, "#ff8fc4", "800");
+      } else {
+        const nx = [100, 250, 500, 1e3].find((q) => q > G.combo);
+        x.fillStyle = "#ffc928";
+        x.fillRect(X - 84 * d, Y + 18 * d, 82 * d * Math.max(0, G.ct / (G.cw || 2.4)), 3 * d);
+        if (nx && G.combo >= nx * 0.4) wr("Fiebre a los " + nx, X, Y + 34 * d, 13 * d, "#fff", "800");
+      }
     }
     if (joy) {
       const r = 52 * d;
@@ -783,6 +946,16 @@ var _a, _b, _c, _d;
     });
     on("b1", () => {
       if (S.reroll(G)) level2();
+    });
+  }, chup2 = function() {
+    Snd.play("evolve");
+    open(`<h2>Mejora tu ${CH[G.hero][0].toLowerCase()}</h2><p>Premio por tumbar al jefe.</p><div class="pick">${G.cof.map((k) => `<button class="pk p" data-c="${k}"><canvas data-i="${CI[k]}"></canvas><b>${CM[k][0]}</b><span>${CM[k][1]}</span><em>${G.cm[k] ? "Llevas " + G.cm[k] : "Dura toda la noche"}</em></button>`).join("")}</div>`, "lv");
+    const t0 = performance.now();
+    $("bx").querySelectorAll("[data-c]").forEach((b) => b.onclick = () => {
+      if (performance.now() - t0 < 400) return;
+      S.mejora(G, b.dataset.c);
+      Snd.play("merge", 3);
+      G.phase === "chup" ? (G.cof = Object.keys(CM).filter((k) => (G.cm[k] || 0) < CM[k][2]).slice(0, 2), chup2()) : next();
     });
   }, evolved2 = function(k, f) {
     const first = G.newEvo.includes(k) && !M.known[k];
@@ -853,7 +1026,7 @@ var _a, _b, _c, _d;
   }, menu2 = function() {
     if (!G || G.phase !== "play") return;
     saveR();
-    open(`<h2>Pausa</h2><button id="b0" data-esc="1" class="go">Seguir</button><div class="row"><button id="b1">Sonido: ${M.snd ? "s\xED" : "no"}</button><button id="b2">Cumbia: ${M.mus ? "s\xED" : "no"}</button><button id="b5">N\xFAmeros: ${M.num ? "s\xED" : "no"}</button></div><div class="row"><button id="b3">Recetario</button><button id="b4">Guardar y salir</button></div>${G.mod ? `<p><b>${MOD[G.mod].n}.</b> ${MOD[G.mod].t} ${G.modok ? "\xA1Ya lo cumpliste!" : "Llega a las " + clk(MOD[G.mod].g) + " am."}</p>` : ""}<div class="list">${rows()}</div><p>Mover: arrastra, WASD o flechas. Chancla: su bot\xF3n o la barra espaciadora.</p>`);
+    open(`<h2>Pausa</h2><button id="b0" data-esc="1" class="go">Seguir</button><div class="row"><button id="b1">Sonido: ${M.snd ? "s\xED" : "no"}</button><button id="b2">Cumbia: ${M.mus ? "s\xED" : "no"}</button><button id="b5">N\xFAmeros: ${M.num ? "s\xED" : "no"}</button></div><div class="row"><button id="b3">Recetario</button><button id="b4">Guardar y salir</button></div>${G.mod ? `<p><b>${MOD[G.mod].n}.</b> ${MOD[G.mod].t} ${G.modok ? "\xA1Ya lo cumpliste!" : "Llega a las " + clk(MOD[G.mod].g) + " am."}</p>` : ""}${G.mod === "chancla" ? "" : `<div class="rc"><canvas data-i="abuela"></canvas><span><b>${CH[G.hero][0]}</b>${CH[G.hero][1]} ${G.hero === "concha" ? "Cada chancla le" : "Le"} quita ${chM()}% a un mamado${G.cs.n ? ". Llevas " + G.cs.n + ", con " + G.cs.k + " tumbados" : ""}.${Object.keys(G.cm).length ? "<br>Mejoras: " + Object.keys(G.cm).map((k) => CM[k][0] + (G.cm[k] > 1 ? " \xD7" + G.cm[k] : "")).join(", ") : ""}</span></div>`}${G.al && !G.al.w ? `<div class="rc"><canvas data-i="chalan" data-e="1"></canvas><span><b>${G.al.n}, ${RK[G.al.rk][0]}</b>${RK.slice(0, G.al.rk + 1).map((q) => q[1]).join(". ")}.${G.al.rk < 3 ? `<br>Le faltan ${Math.ceil(RKT[G.al.rk] - G.al.xp)} s sin caer para ${RK[G.al.rk + 1][0]}<div class="pg"><div style="width:${G.al.xp / RKT[G.al.rk] * 100}%"></div></div>` : ""}</span></div>` : ""}<div class="list">${rows()}</div><p>Mover: arrastra, WASD o flechas. Chancla: su bot\xF3n o la barra espaciadora.</p>`);
     on("b0", close);
     const tg = (id, k) => on(id, () => {
       M[k] = !M[k];
@@ -913,10 +1086,17 @@ var _a, _b, _c, _d;
       lib2();
       $("ov").scrollTop = y;
     });
+  }, estre2 = function() {
+    open(`<h2>Estrellas</h2><p><b>${nst()} de 30.</b> Una por ganar cada nivel de Picor con cada taquero. Ganar uno alto te da tambi\xE9n los de abajo. Con 6, 15 y 30 hay look nuevo.</p><div class="list">${Object.keys(HERO).map((h2) => `<div class="rc"><canvas data-i="${h2}" data-e="1" ${okH(h2) ? "" : 'style="filter:brightness(0);opacity:.6"'}></canvas><span><b>${okH(h2) ? HERO[h2].n : "\xBF?"}</b><span class="es">${[0, 1, 2, 3, 4, 5].map((i) => `<i class="${M.st[h2 + i] ? "on" : ""}">${i}</i>`).join("")}</span></span></div>`).join("")}</div><h2 style="font-size:22px">Premios de Picor</h2><div class="list">${PREM.map((p, i) => {
+      const on2 = i < 5 ? M.pic > i : M.due;
+      return `<div class="rc ${on2 ? "" : "u"}"><span><b>Picor ${i}: ${S.PIC[i]}</b>${p}</span><strong>${on2 ? "\xA1Ya!" : ""}</strong></div>`;
+    }).join("")}</div><button id="b0" data-esc="1" class="go">Volver</button>`);
+    on("b0", retos2);
   }, retos2 = function() {
     const k = Object.keys(RETO);
-    open(`<h2>Retos</h2><p>${k.filter((r) => M.reto[r]).length} de ${k.length} cumplidos.</p><div class="list">${k.map((r) => `<div class="rc ${M.reto[r] ? "" : "u"}"><span><b>${RETO[r].t}</b>${RT(r)}</span><strong>${M.reto[r] ? "\xA1Ya!" : ""}</strong></div>`).join("")}</div><button id="b0" data-esc="1" class="go">Volver</button>`);
+    open(`<h2>Retos</h2><button id="b1" class="ro">Estrellas y premios: ${nst()} de 30</button><p>${k.filter((r) => M.reto[r]).length} de ${k.length} cumplidos.</p><div class="list">${k.map((r) => `<div class="rc ${M.reto[r] ? "" : "u"}"><span><b>${RETO[r].t}</b>${RT(r)}</span><strong>${M.reto[r] ? "\xA1Ya!" : ""}</strong></div>`).join("")}</div><button id="b0" data-esc="1" class="go">Volver</button>`);
     on("b0", () => $("ov").hidden = true);
+    on("b1", estre2);
   }, end2 = function(win) {
     var _a2;
     const c = Math.floor(G.coin + (G.won ? 150 + G.pic * 60 : 0)) - (G.paid || 0);
@@ -925,7 +1105,13 @@ var _a, _b, _c, _d;
     const nb = G.t > M.bt && M.runs > 1;
     M.bt = Math.max(M.bt, G.t);
     M.bk = Math.max(M.bk, G.kills);
-    if (win) M.pic = Math.max(M.pic, Math.min(5, G.pic + 1));
+    const p0 = M.pic, s0 = nst(), d0 = M.due;
+    if (win) {
+      M.pic = Math.max(M.pic, Math.min(5, G.pic + 1));
+      if (G.pic >= 5) M.due = 1;
+      for (let i = 0; i <= G.pic; i++) M.st[G.hero + i] = 1;
+    }
+    const prz = win && (G.pic >= 5 ? !d0 : M.pic > p0) ? PREM[G.pic] : "", ns = nst() - s0;
     sess++;
     G.newEvo.forEach((k) => {
       M.known[k] = 1;
@@ -941,10 +1127,10 @@ var _a, _b, _c, _d;
     saveM();
     killR();
     const cl = Object.keys(RETO).filter((r) => !M.reto[r]).map((r) => [r, RETO[r].f(G)]).sort((a, b) => b[1] - a[1]).slice(0, 2), top = Object.entries(G.by).sort((a, b) => b[1] - a[1]).slice(0, 5), mx = ((_a2 = top[0]) == null ? void 0 : _a2[1]) || 1, K = G.killer, buy = Object.keys(LIB).filter((k) => (M.lib[k] || 0) < LIB[k].m).sort((a, b) => pr(a) - pr(b))[0];
-    open(`<h2>${win ? "\xA1Amaneci\xF3 y sigues en pie, cabr\xF3n!" : pick(["Ya vali\xF3 verga", "Se te apag\xF3 el comal", "Te barrieron la banqueta"])}</h2><p>${win ? "Las 6 de la ma\xF1ana. Ya huele a tamal y la calle es tuya." : `Aguantaste hasta las ${clk(G.t)}${nb ? ", <b>tu mejor noche</b>" : ""}. Te tumb\xF3 <b>${E[K].n.replace(/^(El|La|Los) /, (q) => q.toLowerCase())}</b>. ${E[K].tip || ""}`}</p><div class="st"><div><span>Tiempo</span><span>${dur(G.t)}</span></div><div><span>Tumbados</span><span>${G.kills}</span></div><div><span>Mejor combo</span><span>${G.best}</span></div>${G.mod ? `<div><span>Reto: ${MOD[G.mod].n}</span><span>${G.modok ? "\xA1Cumplido!" : "Falt\xF3 llegar a las " + clk(MOD[G.mod].g)}</span></div>` : ""}${G.pls ? `<div><span>Platillos servidos</span><span>${G.pls}</span></div>` : ""}<div><span>Feria ganada</span><span>+$${c}</span></div></div>${win ? '<button id="b2" class="ro">Seguir al After</button>' : ""}<div class="row"><button id="b1" class="go">Otra y ya</button><button id="b3">Libreta $${Math.floor(M.coin)}${buy && M.coin >= pr(buy) ? ": te alcanza" : ""}</button><button id="b0">Portada</button></div>
-${nu.length ? '<div class="list">' + nu.map((r) => `<div class="rc" style="background:var(--ro)"><span><b>\xA1Reto! ${RETO[r].t}</b>${RT(r)}</span></div>`).join("") + "</div>" : ""}<div class="list">${top.map(([k, v]) => {
+    open(`<h2>${win ? "\xA1Amaneci\xF3 y sigues en pie, cabr\xF3n!" : pick(["Ya vali\xF3 verga", "Se te apag\xF3 el comal", "Te barrieron la banqueta"])}</h2><p>${win ? G.pic >= 5 ? "Le ganaste al Due\xF1o del Local. Se acab\xF3 la renta: el puesto ya es tuyo." : "Las 6 de la ma\xF1ana. Ya huele a tamal y la calle es tuya." : `Aguantaste hasta las ${clk(G.t)}${nb ? ", <b>tu mejor noche</b>" : ""}. Te tumb\xF3 <b>${E[K].n.replace(/^(El|La|Los) /, (q) => q.toLowerCase())}</b>. ${E[K].tip || ""}`}</p><div class="st"><div><span>Tiempo</span><span>${dur(G.t)}</span></div><div><span>Tumbados</span><span>${G.kills}</span></div><div><span>Mejor combo</span><span>${G.best}</span></div>${G.mod ? `<div><span>Reto: ${MOD[G.mod].n}</span><span>${G.modok ? "\xA1Cumplido!" : "Falt\xF3 llegar a las " + clk(MOD[G.mod].g)}</span></div>` : ""}${G.cs.n ? `<div><span>${CH[G.hero][0]} \xD7${G.cs.n}</span><span>${G.cs.k} tumbados</span></div>` : ""}${G.al && !G.al.w ? `<div><span>${G.al.n}</span><span>${RK[G.al.rk][0]}</span></div>` : ""}${G.pls ? `<div><span>Platillos servidos</span><span>${G.pls}</span></div>` : ""}<div><span>Feria ganada</span><span>+$${c}</span></div></div>${win ? '<button id="b2" class="ro">Seguir al After</button>' : ""}<div class="row"><button id="b1" class="go">Otra y ya</button><button id="b3">Libreta $${Math.floor(M.coin)}${buy && M.coin >= pr(buy) ? ": te alcanza" : ""}</button><button id="b0">Portada</button></div>
+${prz && G.pic ? `<div class="rc" style="background:var(--ma);color:var(--ink)"><span><b>\xA1Premio de Picor ${G.pic}!</b>${prz}</span></div>` : ""}${ns ? `<p><b>+${ns} ${ns > 1 ? "estrellas" : "estrella"}</b> para ${HERO[G.hero].n}. Llevas ${nst()} de 30.</p>` : ""}${nu.length ? '<div class="list">' + nu.map((r) => `<div class="rc" style="background:var(--ro)"><span><b>\xA1Reto! ${RETO[r].t}</b>${RT(r)}</span></div>`).join("") + "</div>" : ""}<div class="list">${top.map(([k, v]) => {
       var _a3;
-      return `<div class="rc"><canvas data-i="${W[k] ? k : k === "chancla" ? "abuela" : k === "ardor" ? "habanera" : k === "torito" ? "torito" : k === "plato" ? "cohete" : "vela"}"></canvas><span><b>${W[k] ? ((_a3 = G.w.find((w2) => w2.k === k)) == null ? void 0 : _a3.ev) ? W[k].ev.n : W[k].n : NM[k] || k}</b><div class="pg"><div style="width:${v / mx * 100}%"></div></div></span></div>`;
+      return `<div class="rc"><canvas data-i="${W[k] ? k : k === "chancla" ? "abuela" : k === "ardor" ? "habanera" : k === "torito" ? "torito" : k === "plato" ? "cohete" : k === "chalan" ? "limon" : "vela"}"></canvas><span><b>${W[k] ? ((_a3 = G.w.find((w2) => w2.k === k)) == null ? void 0 : _a3.ev) ? W[k].ev.n : W[k].n : NM[k] || k}</b><div class="pg"><div style="width:${v / mx * 100}%"></div></div></span></div>`;
     }).join("")}</div>${cl.length ? '<div class="list">' + cl.map(([r, v]) => `<div class="rc u"><span><b>${RETO[r].t}</b>${RT(r)}<div class="pg"><div style="width:${Math.min(1, v) * 100}%"></div></div></span></div>`).join("") + "</div>" : ""}${sess >= 4 ? "<p>Llevas " + sess + " noches al hilo. Est\xEDrate y toma agua, carnal; la banqueta aqu\xED te espera.</p>" : ""}`);
     Snd.play(win ? "win" : "card");
     const t0 = performance.now(), g = (f) => () => {
@@ -969,7 +1155,7 @@ ${nu.length ? '<div class="list">' + nu.map((r) => `<div class="rc" style="backg
     const s = btoa(unescape(encodeURIComponent(JSON.stringify(M))));
     return "BANQUETA1." + s;
   }, uncode2 = function(t) {
-    var _a2, _b2, _c2, _d2;
+    var _a2, _b2, _c2, _d2, _e;
     t = t.replace(/\s/g, "");
     if (!t.startsWith("BANQUETA1.")) return null;
     try {
@@ -984,6 +1170,9 @@ ${nu.length ? '<div class="list">' + nu.map((r) => `<div class="rc" style="backg
       q.ant = [];
       for (const k in PL) if (PL[k].a && ((_d2 = o.plat) == null ? void 0 : _d2[k])) q.plat[k] = 1;
       if (Array.isArray(o.ant)) q.ant = Object.keys(ANT).filter((k) => o.ant.includes(k)).slice(0, 2);
+      q.st = {};
+      q.due = o.due ? 1 : 0;
+      for (const h2 in HERO) for (let i = 0; i < 6; i++) if ((_e = o.st) == null ? void 0 : _e[h2 + i]) q.st[h2 + i] = 1;
       if (HERO[o.hero]) q.hero = o.hero;
       if (LOOK[o.look]) q.look = o.look;
       return q;
@@ -1031,8 +1220,8 @@ ${nu.length ? '<div class="list">' + nu.map((r) => `<div class="rc" style="backg
   }, noche2 = function() {
     const k = hoy(), D = MOD[k];
     open(`<h2>Reto de la noche</h2><div class="rc" style="background:var(--ro)"><span><b>${D.n}</b>${D.t}<br>Llega a las ${clk(D.g)} am y ganas una estampa.</span></div><button id="b1" class="go">${M.rn ? "Quitarlo" : "Va, me lo aviento"}</button><p>Cambia cada d\xEDa, y tambi\xE9n en cuanto lo cumples. Llevas <b>${M.est}</b> ${M.est === 1 ? "estampa" : "estampas"}.</p><div class="list">${Object.keys(LOOK).map((l) => {
-      const ok = M.est >= LOOK[l][1];
-      return `<button class="rc ${ok ? "" : "u"}" data-k="${l}" ${ok ? "" : "disabled"} style="${M.look === l ? "background:var(--ro)" : ""}"><canvas data-k="${l}" width="160" height="160"></canvas><span><b>${LOOK[l][0]}</b>${ok ? M.look === l ? "Puesto. Toca para quitarlo" : "Toca para pon\xE9rtelo" : "Con " + LOOK[l][1] + (LOOK[l][1] > 1 ? " estampas" : " estampa")}</span></button>`;
+      const ok = okL(l);
+      return `<button class="rc ${ok ? "" : "u"}" data-k="${l}" ${ok ? "" : "disabled"} style="${M.look === l ? "background:var(--ro)" : ""}"><canvas data-k="${l}" width="160" height="160"></canvas><span><b>${LOOK[l][0]}</b>${ok ? M.look === l ? "Puesto. Toca para quitarlo" : "Toca para pon\xE9rtelo" : reqL(l)}</span></button>`;
     }).join("")}</div><button id="b0" data-esc="1">Volver</button>`);
     $("bx").querySelectorAll("canvas[data-k]").forEach((c) => {
       const q = c.getContext("2d");
@@ -1059,8 +1248,11 @@ ${nu.length ? '<div class="list">' + nu.map((r) => `<div class="rc" style="backg
     $("hs").innerHTML = Object.keys(HERO).map((k) => `<button data-h="${k}" class="${M.hero === k ? "on" : ""} ${okH(k) ? "" : "lk"}"><canvas data-i="${k}" data-e="1"></canvas>${okH(k) ? HERO[k].n : "\xBF?"}</button>`).join("");
     icons($("hs"));
     const ok = okH(M.hero);
-    $("hd").textContent = ok ? HERO[M.hero].t : RETO[HERO[M.hero].lock].t + " para desbloquear.";
-    $("pt").textContent = "Picor " + M.selPic + ": " + S.PIC[M.selPic];
+    $("hd").textContent = ok ? HERO[M.hero].t + " " + CH[M.hero][0] + "." : (/^p\d$/.test(HERO[M.hero].lock) ? "Gana en Picor " + HERO[M.hero].lock[1] : RETO[HERO[M.hero].lock].t) + " para desbloquear.";
+    {
+      const y = M.selPic < 5 ? M.pic > M.selPic : M.due;
+      $("pt").innerHTML = "Picor " + M.selPic + ": " + S.PIC[M.selPic] + "<small>" + (y ? M.st[M.hero + M.selPic] ? "Ya tienes esta estrella" : "Te falta la estrella de " + (ok ? HERO[M.hero].n : "\xBF?") : "Premio: " + PREM[M.selPic]) + "</small>";
+    }
     $("pm").disabled = !M.selPic;
     $("pp").disabled = M.selPic >= M.pic;
     $("pl").disabled = !ok;
@@ -1123,10 +1315,10 @@ ${nu.length ? '<div class="list">' + nu.map((r) => `<div class="rc" style="backg
     }
     $("ch").firstElementChild.style.transform = "scaleY(" + G.chan + ")";
     $("ch").classList.toggle("on", G.chan >= 1);
-    const q = JSON.stringify([G.w.map((w2) => [w2.k, w2.lv, w2.ev, w2.pl, w2.seal > 0]), G.p]);
+    const q = JSON.stringify([G.al && [G.al.w, G.al.rk, G.al.dn > 0, G.al.rk < 3 ? G.al.xp / RKT[G.al.rk] * 12 | 0 : 0], G.w.map((w2) => [w2.k, w2.lv, w2.ev, w2.pl, w2.seal > 0]), G.p]);
     if (q !== kS) {
       kS = q;
-      $("sl").innerHTML = "<div>" + G.w.filter((w2) => !w2.sec).map((w2) => `<i class="${w2.lv >= S.LW ? "mx" : ""} ${w2.pl ? "pl" : w2.ev ? "ev" : ""} ${w2.seal > 0 ? "se" : ""}"><canvas data-i="${w2.k}"></canvas>${w2.pl ? `<canvas class="s2" data-i="${mate(w2).k}"></canvas>` : ""}<b>${w2.ev ? "" : w2.lv}</b></i>`).join("") + "</div><div>" + G.p.map((p) => `<i class="${p.lv >= S.LP ? "mx" : ""}"><canvas data-i="${p.k}"></canvas><b>${p.lv}</b></i>`).join("") + "</div>";
+      $("sl").innerHTML = "<div>" + G.w.filter((w2) => !w2.sec).map((w2) => `<i class="${w2.lv >= S.LW ? "mx" : ""} ${w2.pl ? "pl" : w2.ev ? "ev" : ""} ${w2.seal > 0 ? "se" : ""}"><canvas data-i="${w2.k}"></canvas>${w2.pl ? `<canvas class="s2" data-i="${mate(w2).k}"></canvas>` : ""}<b>${w2.ev ? "" : w2.lv}</b></i>`).join("") + "</div><div>" + G.p.map((p) => `<i class="${p.lv >= S.LP ? "mx" : ""}"><canvas data-i="${p.k}"></canvas><b>${p.lv}</b></i>`).join("") + "</div>" + (G.al && !G.al.w ? `<span class="al ${G.al.dn > 0 ? "se" : ""}"><canvas data-i="chalan" data-e="1"></canvas>${RK[G.al.rk][0]}${G.al.rk < 3 ? `<u><s style="width:${G.al.xp / RKT[G.al.rk] * 100}%"></s></u>` : ""}</span>` : "");
       icons($("sl"));
     }
   }, loop2 = function(now) {
@@ -1180,6 +1372,7 @@ ${nu.length ? '<div class="list">' + nu.map((r) => `<div class="rc" style="backg
     hud2();
     if (!paused && G.phase !== "play") {
       if (G.phase === "level") level2();
+      else if (G.phase === "chup") chup2();
       else if (G.phase === "chest") chest2();
       else {
         if (!eT) eT = now;
@@ -1190,8 +1383,8 @@ ${nu.length ? '<div class="list">' + nu.map((r) => `<div class="rc" style="backg
       }
     }
   };
-  var size = size2, drain = drain2, draw = draw2, tag = tag2, level = level2, evolved = evolved2, served = served2, chest = chest2, menu = menu2, book = book2, lib = lib2, retos = retos2, end = end2, code = code2, uncode = uncode2, mas = mas2, noche = noche2, title = title2, begin = begin2, run = run2, hud = hud2, loop = loop2;
-  const $ = (i) => document.getElementById(i), RM = matchMedia("(prefers-reduced-motion:reduce)").matches, TAU = Math.PI * 2, { W, P, HERO, LIB, RETO, E, MOD, MAPS, PL, TR, ANT } = S, pick = (a) => a[Math.random() * a.length | 0], hyp = Math.hypot;
+  var size = size2, drain = drain2, draw = draw2, tag = tag2, level = level2, chup = chup2, evolved = evolved2, served = served2, chest = chest2, menu = menu2, book = book2, lib = lib2, estre = estre2, retos = retos2, end = end2, code = code2, uncode = uncode2, mas = mas2, noche = noche2, title = title2, begin = begin2, run = run2, hud = hud2, loop = loop2;
+  const $ = (i) => document.getElementById(i), RM = matchMedia("(prefers-reduced-motion:reduce)").matches, TAU = Math.PI * 2, { W, P, HERO, LIB, RETO, E, MOD, MAPS, PL, TR, ANT, PREM, CH, CM, RK, RKT } = S, pick = (a) => a[Math.random() * a.length | 0], hyp = Math.hypot;
   const ls = { get(k) {
     try {
       return JSON.parse(localStorage.getItem(k));
@@ -1204,17 +1397,17 @@ ${nu.length ? '<div class="list">' + nu.map((r) => `<div class="rc" style="backg
     } catch {
     }
   } };
-  const M0 = { coin: 0, lib: {}, known: {}, reto: {}, runs: 0, bt: 0, bk: 0, pic: 0, selPic: 0, hero: "chuy", snd: true, mus: true, num: true, map: 0, est: 0, mi: 0, look: "", rn: false, plat: {}, ant: [] };
-  const LOOK = { lentes: ["Lentes oscuros", 1], navidad: ["Gorro navide\xF1o", 2], mariachi: ["Sombrero de charro", 3], luchador: ["M\xE1scara de luchador", 5], dj: ["Aud\xEDfonos de sonidero", 7], corona: ["Corona de la banqueta", 10] }, MK = Object.keys(MOD);
+  const M0 = { coin: 0, lib: {}, known: {}, reto: {}, runs: 0, bt: 0, bk: 0, pic: 0, selPic: 0, hero: "chuy", snd: true, mus: true, num: true, map: 0, est: 0, mi: 0, look: "", rn: false, plat: {}, ant: [], st: {}, due: 0 };
+  const LOOK = { lentes: ["Lentes oscuros", 1], navidad: ["Gorro navide\xF1o", 2], mariachi: ["Sombrero de charro", 3], luchador: ["M\xE1scara de luchador", 5], dj: ["Aud\xEDfonos de sonidero", 7], corona: ["Corona de la banqueta", 10], paliacate: ["Paliacate", 6, "s"], gallo: ["Cresta de gallo", 15, "s"], halo: ["Aureola", 30, "s"], bombin: ["Bomb\xEDn del Due\xF1o", 1, "d"] }, nst = () => Object.keys(M.st).length, okL = (l) => LOOK[l][2] === "s" ? nst() >= LOOK[l][1] : LOOK[l][2] ? !!M.due : M.est >= LOOK[l][1], reqL = (l) => LOOK[l][2] === "s" ? "Con " + LOOK[l][1] + " estrellas" : LOOK[l][2] ? "G\xE1nale al Due\xF1o del Local" : "Con " + LOOK[l][1] + (LOOK[l][1] > 1 ? " estampas" : " estampa"), MK = Object.keys(MOD);
   const hoy = () => {
     const q = /* @__PURE__ */ new Date();
     return MK[(Math.floor((q - q.getTimezoneOffset() * 6e4) / 864e5) + M.mi) % MK.length];
-  }, okM = (i) => !MAPS[i].lock || M.reto[MAPS[i].lock];
+  }, okM = (i) => !MAPS[i].lock || lkP(MAPS[i].lock) || !!M.reto[MAPS[i].lock];
   let M = { ...M0, ...ls.get("ub-meta") }, saved = ls.get("ub-run"), G = null, paused = true, joy = null, keys = {}, u = 42, d = 1, w = 0, h = 0, cx = 0, cy = 0, sess = 0, svT = 0, moved = 0;
-  const saveM = () => ls.set("ub-meta", M), rw = (id) => Object.keys(RETO).filter((r) => M.reto[r]).some((r) => RETO[r].r.split(",").includes(id));
-  const okSet = () => ({ w: Object.keys(W).filter((k) => !W[k].lock || rw("w:" + k)), p: Object.keys(P).filter((k) => !P[k].lock || rw("p:" + k)) }), okH = (k) => !HERO[k].lock || rw("h:" + k);
+  const saveM = () => ls.set("ub-meta", M), lkP = (l) => /^p\d$/.test(l || "") && M.pic > +l[1], rw = (id) => Object.keys(RETO).filter((r) => M.reto[r]).some((r) => RETO[r].r.split(",").includes(id));
+  const okSet = () => ({ w: Object.keys(W).filter((k) => !W[k].lock || lkP(W[k].lock) || rw("w:" + k)), p: Object.keys(P).filter((k) => !P[k].lock || lkP(P[k].lock) || rw("p:" + k)) }), okH = (k) => !HERO[k].lock || lkP(HERO[k].lock) || rw("h:" + k);
   const cv = $("cv"), x = cv.getContext("2d"), blk = [];
-  const NM = { chancla: "La chancla", ardor: "El ardor", santo: "El santo", plato: "La Fiesta patronal", torito: "El torito" }, WI = { machete: "machete", taco: "taco", feria: "feria" };
+  const NM = { chancla: "La chancla", ardor: "El ardor", santo: "El santo", plato: "La Fiesta patronal", chalan: "Tu chal\xE1n", torito: "El torito" }, WI = { machete: "machete", taco: "taco", feria: "feria" };
   const icons = (r) => r.querySelectorAll("canvas[data-i]").forEach((c) => {
     c.width = c.height = 160;
     const q = c.getContext("2d"), i = c.dataset.i;
@@ -1235,7 +1428,7 @@ ${nu.length ? '<div class="list">' + nu.map((r) => `<div class="rc" style="backg
     }
   };
   const txt = (X, Y, t, c = "#fff", s = 0.34, D = 0.7) => {
-    if (tx.length > 44) {
+    if (tx.length > 22) {
       const i = tx.findIndex((t2) => t2.s < 0.3);
       if (i < 0 && s < 0.3) return;
       tx.splice(Math.max(0, i), 1);
@@ -1365,8 +1558,10 @@ ${nu.length ? '<div class="list">' + nu.map((r) => `<div class="rc" style="backg
   };
   const wnm = (w2) => w2.pl ? w2.pl === "combinado" ? "Plato combinado" : PL[w2.pl].n : w2.ev ? W[w2.k].ev.n : W[w2.k].n;
   const nm = (o) => o.t === "f" ? PL[o.id].n : o.t === "t" ? TR[o.k].n : o.t === "e" ? W[o.k].ev.n : o.t === "w" ? W[o.k].n : o.t === "p" ? P[o.k].n : o.k === "taco" ? "Un taquito" : "Feria";
+  const CI = { fuerza: "habanera", alcance: "comal", carga: "bocina", iman: "mag", cura: "caldo", eco: "tortilla" }, chM = () => Math.min(100, Math.round(S.ultD(G) * S.ultF[G.hero] / (S.E.mamado.h * S.hpT(G)) * 100));
   const next = () => {
     if (G.phase === "level") level2();
+    else if (G.phase === "chup") chup2();
     else close();
   };
   const mate = (w2) => G.w.find((q) => q.sec === w2.k) || w2, rows = () => G.w.filter((w2) => !w2.sec).map((w2) => `<div class="rc"><canvas data-i="${w2.k}"></canvas>${w2.pl ? `<canvas data-i="${mate(w2).k}"></canvas>` : ""}<span><b>${wnm(w2)}${w2.pl ? "" : ", nivel " + w2.lv + (w2.lv >= S.LW ? " (m\xE1ximo)" : "")}</b>${w2.pl ? PL[w2.pl].t : w2.ev ? W[w2.k].ev.t : W[w2.k].t}</span></div>`).join("") + G.p.map((p) => `<div class="rc"><canvas data-i="${p.k}"></canvas><span><b>${P[p.k].n}, nivel ${p.lv}</b>${P[p.k].t} por nivel</span></div>`).join("") + Object.keys(G.tr).map((k) => `<div class="rc"><canvas data-i="${TR[k].i}"></canvas><span><b>Trato: ${TR[k].n} \xD7${G.tr[k]}</b>${TR[k].g}, pero ${TR[k].p}</span></div>`).join("");
@@ -1374,7 +1569,7 @@ ${nu.length ? '<div class="list">' + nu.map((r) => `<div class="rc" style="backg
     const v = M.lib[k] || 0, c = LIB[k].c * Math.pow(1.7, v);
     return Math.round(c / 5) * 5;
   };
-  const RT = (r) => RETO[r].r.split(",").map((q) => q[0] === "$" ? q + " de feria" : q[0] === "e" ? q.slice(2) + " estampas" : q[0] === "w" ? "Arma: " + W[q.slice(2)].n : q[0] === "p" ? "Ingrediente: " + P[q.slice(2)].n : "Taquero: " + HERO[q.slice(2)].n).join(" y ");
+  const RT = (r) => RETO[r].r.split(",").map((q) => q[0] === "l" ? "Look: " + LOOK[q.slice(2)][0] : q[0] === "$" ? q + " de feria" : q[0] === "e" ? q.slice(2) + " estampas" : q[0] === "w" ? "Arma: " + W[q.slice(2)].n : q[0] === "p" ? "Ingrediente: " + P[q.slice(2)].n : "Taquero: " + HERO[q.slice(2)].n).join(" y ");
   const clk = (t) => {
     const m = 180 + Math.min(180, t / S.END * 180);
     return (m / 60 | 0) + ":" + String(m % 60 | 0).padStart(2, "0");
@@ -1409,7 +1604,9 @@ ${nu.length ? '<div class="list">' + nu.map((r) => `<div class="rc" style="backg
   $("mm").onclick = mas2;
   $("mn2").onclick = noche2;
   $("mp").onclick = () => {
-    M.map = 1 - M.map;
+    do
+      M.map = (M.map + 1) % MAPS.length;
+    while (!okM(M.map));
     saveM();
     title2();
     $("hd").textContent = MAPS[M.map].t;

@@ -5,7 +5,7 @@ const S = (() => {
 
   // n: cantidad por nivel (1 a 6)
   const W = {
-    trompo: { n: 'Trompo', t: 'Tasajos de pastor que giran a tu alrededor.', c: [2, 2, 3, 3, 4, 5], d: 9, cd: 0, u: 'tasajo', ev: { p: 'pina', n: 'Tornado de pastor', t: 'Ocho tasajos en espiral que jalan a la gente hacia el filo.', h: 'El trompo extraña algo amarillo.' } },
+    trompo: { n: 'Trompo', t: 'Tasajos que giran contigo y paran flashazos. El que tapa uno se apaga 3 segundos.', c: [2, 2, 3, 3, 4, 5], d: 9, cd: 0, u: 'tasajo', ev: { p: 'pina', n: 'Tornado de pastor', t: 'Ocho tasajos en espiral que jalan a la gente hacia el filo.', h: 'El trompo extraña algo amarillo.' } },
     tortilla: { n: 'Tortilla búmeran', t: 'Sale al más cercano y regresa, atravesando a todos.', c: [1, 1, 2, 2, 3, 3], d: 15, cd: 1.45, u: 'tortilla', ev: { p: 'comal', n: 'Recién hechecitas', t: 'Ocho tortillas ardiendo en todas direcciones.', h: 'La tortilla fría es delito.' } },
     molca: { n: 'Molcajete', t: 'Bombas de salsa que dejan charcos ardiendo.', c: [1, 2, 2, 3, 3, 4], d: 15, cd: 2.1, u: 'bomba', ev: { p: 'limon', n: 'Salsa brava', t: 'Bombas enormes con 40% de crítico y charcos que no se apagan.', h: 'A toda salsa le falta acidez.' } },
     machete: { n: 'Machete', t: 'Tajo ancho hacia donde está la bronca. Empuja.', c: [1, 1, 1, 2, 2, 2], d: 25, cd: 1.1, u: 'tajo por la espalda', ev: { p: 'cafe', n: 'Turno doble', t: 'Giro completo sin parar que te cura al cortar.', h: 'Un taquero desvelado corta más rápido.' } },
@@ -18,9 +18,10 @@ const S = (() => {
   };
   W.cohete = { n: 'Cohetón', t: 'Vuela a media horda y truena en chispas.', c: [1, 1, 2, 2, 3, 3], d: 24, cd: 1.85, u: 'cohetón', lock: 'tian', ev: { p: 'bocina', n: 'Castillo de pirotecnia', t: 'Cohetones en espiral, sin descanso, con lluvia de chispas.', h: 'Fiesta con buen volumen termina tronando en el cielo.' } };
   W.chesco = { n: 'Chesco agitado', t: 'Chorro a presión hacia donde caminas. Tú apuntas.', c: [1, 1, 2, 2, 3, 3], d: 8, cd: .15, u: 'chorro', lock: 'noche', ev: { p: 'limon', n: 'Chesco preparado', t: 'Cuatro chorros en cruz que empujan y aturden.', h: 'Con limón y sal, el refresco se pone serio.' } };
+  W.escoba = { n: 'Escoba', t: 'Barrida al frente: empuja a todos y borra cualquier disparo.', c: [1, 1, 1, 2, 2, 2], d: 19, cd: 2.3, u: 'barrida hacia atrás', lock: 'p2', ev: { p: 'arbol', n: 'Barrida de brujas', t: 'Barridas ardiendo en las cuatro direcciones.', h: 'Escoba, noche y algo que pica.' } };
   // Platillos: dos recetas ya evolucionadas en un solo espacio. s = firma que aplica a los golpes de ambas
   const PL = {
-    huarache: { a: 'tortilla', b: 'machete', n: 'Huarache giratorio', t: 'Las tortillas ardiendo giran contigo y cada golpe te cura.', h: 'La tortilla quiere bailar con el filo.', s: { heal: 1, burn: .3 } },
+    huarache: { a: 'tortilla', b: 'machete', n: 'Huarache giratorio', t: 'Las tortillas ardiendo giran contigo, te curan y paran flashazos. La que tapa uno se apaga 3 segundos.', h: 'La tortilla quiere bailar con el filo.', s: { heal: 1, burn: .3 } },
     volcan: { a: 'trompo', b: 'molca', n: 'Pastor volcánico', t: 'El tornado va regando charcos de salsa hirviendo.', h: 'Pastor bañado en rojo.', s: { zn: 1 } },
     gringa: { a: 'trompo', b: 'tortilla', n: 'Gringa infernal', t: 'Todo lo que toca arde, y 20% más de crítico.', h: 'Pastor y tortilla se entienden en inglés.', s: { burn: .5, crit: .2 } },
     infierno: { a: 'molca', b: 'elote', n: 'Esquite del infierno', t: 'Los granos dejan ardiendo a quien toquen.', h: '"¿Chilito, joven?"', s: { burn: .7 } },
@@ -34,6 +35,7 @@ const S = (() => {
     volador: { a: 'cohete', b: 'molca', n: 'Volcán de feria', t: 'Cada cohetón deja un charco encendido.', h: 'Salsa que sale volando.', s: { zn: 1, crit: .1 } },
     loca: { a: 'chesco', b: 'horchata', n: 'Agua loca', t: 'Chorros que congelan y pegan crítico.', h: 'Dos bebidas que nadie debería mezclar.', s: { slow: 2, vul: 1 } },
     maciza: { a: 'machete', b: 'cazo', n: 'Surtida maciza', t: '35% de crítico en cada corte y cada cazo.', h: 'Alguien tiene que picar las carnitas.', s: { crit: .35 } },
+    basura: { a: 'escoba', b: 'perro', n: 'El camión de la basura', t: 'Barridas y mordidas que aturden y te curan.', h: 'Barren temprano y los perros corren atrás.', s: { stun: .2, heal: 1 } },
     combinado: { n: 'Plato combinado', t: 'Dos recetas en un solo plato, mucho más fuertes.', s: {} }
   };
   // Tratos de madrugada: g = lo que ganas, p = lo que cuesta
@@ -66,17 +68,25 @@ const S = (() => {
     una: { n: 'Especialista', t: 'Una sola arma, que pega 2.5 veces más.', g: 240, mw: 1, s: { might: 1.5 } },
     palomas: { n: 'Noche de palomas', t: 'Parvadas a cada rato.', g: 300 }
   };
-  const MAPS = [{ n: 'La Cuadra', t: 'La calle de siempre.' }, { n: 'El Tianguis', t: 'Más huacales y toritos de pirotecnia que queman a todos, tú incluido.', lock: 'insp' }];
+  // Premio por ganar cada nivel de Picor
+  const PREM = ['Taquero: Doña Concha', 'Ingrediente: Chile de árbol', 'Arma: Escoba', 'Taquero: El Catrín', 'Calle: El Panteón', 'El Dueño del Local y su bombín'];
+  // Chanclazos: uno por taquero
+  const CH = { chuy: ['Chanclazo clásico', 'Golpe parejo a todos los de cerca.'], guera: ['Anillo de fuego', 'Pega menos, pero todo queda ardiendo.'], beto: ['Embestida', 'Te lanzas hacia donde caminas y arrollas sin que te toquen.'], concha: ['Lluvia de chanclas', 'Doce chanclas sobre los de alrededor.'], catrin: ['Baile de muertos', 'Los que caen truenan y se llevan a otros.'] };
+  const CM = { fuerza: ['Suela de llanta', 'Pega 30% más', 9], alcance: ['Talla 45', '20% más alcance', 4], carga: ['Muñeca suelta', 'Carga 25% más rápido', 4], iman: ['Barrida', 'También recoge toda la experiencia', 1], cura: ['Sobada', 'Te cura 1 por cada 2 golpeados, hasta 30', 1], eco: ['De ida y vuelta', 'Se repite al instante, con la mitad de fuerza', 1] };
+  const RK = [['Chalán', 'Avienta limones'], ['Ayudante', 'Avienta dos y más seguido'], ['Taquero', 'Te suelta un taco de vez en cuando'], ['Maestro', 'Pegas 10% más y aturde con su grito']], RKT = [55, 80, 110];
+  const MAPS = [{ n: 'La Cuadra', t: 'La calle de siempre.' }, { n: 'El Tianguis', t: 'Más huacales y toritos de pirotecnia que queman a todos, tú incluido.', lock: 'insp' }, { n: 'El Panteón', t: 'Aparecen ofrendas: aguanta adentro y te curan y cargan la chancla, pero llaman gente.', lock: 'p4' }];
   const P = {
     pina: { n: 'Piña', t: '+12% de daño', s: { might: .12 } }, limon: { n: 'Limones', t: '+6% de crítico', s: { crit: .06 } }, bocina: { n: 'Bocina', t: 'Atacas 9% más rápido', s: { haste: .09 } },
     comal: { n: 'Comal', t: '+10% de área', s: { area: .1 } }, cafe: { n: 'Café de olla', t: 'Caminas 7% más rápido', s: { speed: .07 } }, caldo: { n: 'Caldito de res', t: '+20 de vida máxima y te curas solo', s: { hp: 20, regen: .35 } },
-    mandil: { n: 'Mandil', t: 'Recibes 8% menos daño', s: { armor: .08 } }, vela: { n: 'San Juditas', t: '+10% de experiencia y suerte', s: { xp: .1, luck: .12 }, lock: 'evo' }, propina: { n: 'Bote de propinas', t: '+35% de imán y +15% de feria', s: { mag: .35, coin: .15 }, lock: 'feria' }
+    mandil: { n: 'Mandil', t: 'Recibes 8% menos daño', s: { armor: .08 } }, vela: { n: 'San Juditas', t: '+10% de experiencia y suerte', s: { xp: .1, luck: .12 }, lock: 'evo' }, propina: { n: 'Bote de propinas', t: '+35% de imán y +15% de feria', s: { mag: .35, coin: .15 }, lock: 'feria' },
+    arbol: { n: 'Chile de árbol', t: '+20% de ardor y +4% de crítico', s: { burn: .2, crit: .04 }, lock: 'p1' }
   };
   const HERO = {
     chuy: { n: 'Don Chuy', w: 'trompo', t: 'Empieza con el trompo. Pega 10% más.', s: { might: .1 } },
     guera: { n: 'La Güera', w: 'molca', t: 'Empieza con el molcajete. Lo que arde, arde 70% más.', s: { burn: .7 }, lock: 'insp' },
     beto: { n: 'El Beto', w: 'machete', t: 'Empieza con el machete. Corre 12% más y aguanta más.', s: { speed: .12, hp: 25 }, lock: 'sueg' },
-    concha: { n: 'Doña Concha', w: 'abuela', t: 'Empieza con La Abuela. Sube de nivel 25% más rápido, con 60 de vida.', s: { xp: .25, hp: -40 }, lock: 'gana' }
+    concha: { n: 'Doña Concha', w: 'abuela', t: 'Empieza con La Abuela. Sube de nivel 25% más rápido, con 60 de vida.', s: { xp: .25, hp: -40 }, lock: 'gana' },
+    catrin: { n: 'El Catrín', w: 'cohete', t: 'Empieza con el Cohetón. Cada 100 tumbados pega 1.5% más, con 80 de vida.', s: { hp: -20 }, lock: 'p3' }
   };
   const LIB = {
     filo: { n: 'Cuchillos afilados', t: '+5% de daño', m: 5, c: 60, s: { might: .05 } }, aguante: { n: 'Buen desayuno', t: '+10 de vida', m: 5, c: 50, s: { hp: 10 } }, tenis: { n: 'Tenis buenos', t: '+3% de velocidad', m: 5, c: 50, s: { speed: .03 } },
@@ -86,7 +96,7 @@ const S = (() => {
     tres: { t: 'Aguanta 3 minutos', r: 'w:gas', f: G => G.t / 180 }, tresc: { t: 'Tumba 300 en una noche', r: 'w:abuela', f: G => G.kills / 300 }, evo: { t: 'Descubre una receta', r: 'p:vela', f: G => G.evos },
     insp: { t: 'Gánale al Inspector', r: 'w:cazo,h:guera', f: G => G.bk.inspector ? 1 : 0 }, feria: { t: 'Junta 150 de feria en una noche', r: 'p:propina', f: G => G.coin / 150 }, sueg: { t: 'Gánale a la Suegra', r: 'h:beto', f: G => G.bk.suegra ? 1 : 0 },
     gana: { t: 'Gana una noche', r: 'h:concha', f: G => G.won ? 1 : 0 }, combo: { t: 'Combo de 300', r: '$150', f: G => G.best / 300 }, dos: { t: 'Dos recetas en una noche', r: '$200', f: G => G.evos / 2 }, mil: { t: 'Tumba 1500 en una noche', r: '$300', f: G => G.kills / 1500 }, cuatro: { t: 'Cuatro recetas en una noche', r: '$500', f: G => G.evos / 4 },
-    tian: { t: 'Aguanta 3 minutos en el Tianguis', r: 'w:cohete', f: G => G.map === 1 ? G.t / 180 : 0 }, noche: { t: 'Cumple un reto de la noche', r: 'w:chesco', f: G => G.modok ? 1 : 0 }, cinco: { t: 'Descubre 5 recetas en total', r: 'e:2', f: G => Object.keys(G.known).length / 5 }, todas: { t: 'Descubre las 12 recetas', r: 'e:4', f: G => Object.keys(G.known).length / 12 }, sello: { t: 'Gánale al Inspector sin que te peguen', r: 'e:2', f: G => G.limpio ? 1 : 0 }, plato: { t: 'Sirve un platillo legendario', r: 'e:2', f: G => G.pls || 0 }, cplatos: { t: 'Tres platillos en una noche', r: 'e:3', f: G => (G.pls || 0) / 3 }
+    tian: { t: 'Aguanta 3 minutos en el Tianguis', r: 'w:cohete', f: G => G.map === 1 ? G.t / 180 : 0 }, noche: { t: 'Cumple un reto de la noche', r: 'w:chesco', f: G => G.modok ? 1 : 0 }, cinco: { t: 'Descubre 5 recetas en total', r: 'e:2', f: G => Object.keys(G.known).length / 5 }, chalan: { t: 'Lleva a tu chalán hasta Maestro', r: 'e:2', f: G => G.mae ? 1 : 0 }, dueno: { t: 'Gánale al Dueño del Local', r: 'l:bombin', f: G => G.bk.dueno ? 1 : 0 }, todas: { t: 'Descubre 12 recetas', r: 'e:4', f: G => Object.keys(G.known).length / 12 }, sello: { t: 'Gánale al Inspector sin que te peguen', r: 'e:2', f: G => G.limpio ? 1 : 0 }, plato: { t: 'Sirve un platillo legendario', r: 'e:2', f: G => G.pls || 0 }, cplatos: { t: 'Tres platillos en una noche', r: 'e:3', f: G => (G.pls || 0) / 3 }
   };
   // h vida, s velocidad, d daño, x experiencia, r radio, w peso, a desde qué segundo
   const E = {
@@ -97,22 +107,23 @@ const S = (() => {
     paloma: { n: 'La paloma', h: 9, s: 3.3, d: 7, x: 1, r: .28, w: 0, a: 80, fly: 1, tip: 'Vienen en parvada y en línea recta. Hazte a un lado.' },
     mamado: { n: 'El mamado', h: 130, s: 1, d: 18, x: 7, r: .42, w: 1.3, a: 225, tip: 'Se detiene, resopla y embiste derecho. Quítate cuando veas la flecha.' },
     compas: { n: 'Los compadres', h: 60, s: 1.25, d: 11, x: 3, r: .38, w: 1.8, a: 250, tip: 'Al caer se separan en dos.' },
+    dueno: { n: 'El Dueño del Local', h: 6200, s: 1.5, d: 28, x: 150, r: .75, w: 0, a: 1e9, boss: 1, tip: 'Viene por la renta. Avienta contratos, embiste y cobra. Guarda la chancla para borrar papeles.' },
     torito: { n: 'El torito de pirotecnia', h: 1, s: 0, d: 0, x: 0, r: 1, w: 0, a: 1e9, tip: 'Avisa con una franja en el piso. Quítate y deja que queme a los demás.' },
     dorado: { n: 'El de la quincena', h: 90, s: 2.5, d: 0, x: 4, r: .3, w: 0, a: 1e9 },
     inspector: { n: 'Inspector de Salubridad', h: 1500, s: 1.25, d: 20, x: 40, r: .7, w: 0, a: 1e9, boss: 1, tip: 'Avienta multas en círculo y te clausura un arma. Pasa entre los papeles y tumba gente para arrancar el sello.' },
     suegra: { n: 'La Suegra', h: 4200, s: 1.45, d: 24, x: 70, r: .7, w: 0, a: 1e9, boss: 1, tip: 'Embiste y trae cuñados. Quítate de la flecha y pégale cuando frena.' },
     ultima: { n: 'El de "la última y nos vamos"', h: 6500, s: 1.5, d: 26, x: 120, r: .72, w: 0, a: 1e9, boss: 1, tip: 'Avienta caguamas donde estás parado y se levanta dos veces. No te quedes quieto.' }
   };
-  const PIC = ['La noche tranquila', 'Aguantan 20% más', 'Pegan 25% más', 'Caminan 8% más rápido', 'Salen 25% más', 'Todo lo anterior y otro 25% de vida'];
+  const PIC = ['La noche tranquila', 'Aguantan 35% más', 'Además pegan 50% más', 'Además corren 12% más', 'Además llega 35% más gente y más pesados', 'Todo peor, y viene el Dueño del Local'];
   const MAXW = 5, MAXP = 5, LW = 6, LP = 5, need = l => Math.round(4 + l * 2.6 + Math.max(0, l - 8) * 2.4 + Math.max(0, l - 20) * 4);
 
   function newRun(o) { // o: hero, pic, lib, lockW:Set permitidos
-    const D = MOD[o.mod] || {}, G = { t: 0, map: o.map || 0, mod: MOD[o.mod] ? o.mod : null, mw: D.mw || MAXW, mp: D.mp || MAXP, tor: [], torT: 14, hero: o.hero, pic: o.pic, lib: o.lib || {}, ok: o.ok, known: { ...o.known }, x: 0, y: 0, fx: 1, fy: 0, mx: 0, my: 0, inv: 0, lv: 1, xp: 0, w: [], p: [], es: [], sh: [], zn: [], eb: [], tg: [], gm: [], it: [], dogs: [], ev: [], kills: 0, combo: 0, ct: 0, best: 0, coin: 0, chan: 0, cu: 0, fever: 0, evos: 0, pls: 0, tr: {}, ant: o.ant || [], sig: {}, newEvo: [], newPl: [], bk: {}, by: {}, hurtBy: {}, lvq: 0, id: 1, sp: 0, evT: 22, elT: 45, goT: rnd(100, 60), bi: 0, phase: 'play', orb: 0, crT: 4, off: null };
+    const D = MOD[o.mod] || {}, G = { t: 0, map: o.map || 0, mod: MOD[o.mod] ? o.mod : null, mw: D.mw || MAXW, mp: D.mp || MAXP, tor: [], torT: 14, hero: o.hero, pic: o.pic, lib: o.lib || {}, ok: o.ok, known: { ...o.known }, x: 0, y: 0, fx: 1, fy: 0, mx: 0, my: 0, inv: 0, lv: 1, xp: 0, w: [], p: [], es: [], sh: [], zn: [], eb: [], tg: [], gm: [], it: [], dogs: [], ev: [], kills: 0, combo: 0, ct: 0, best: 0, coin: 0, chan: 0, cu: 0, fever: 0, evos: 0, pls: 0, tr: {}, cm: {}, cmq: 0, cs: { n: 0, k: 0 }, al: null, alT: rnd(85, 65), of: null, ofT: 30, ant: o.ant || [], sig: {}, newEvo: [], newPl: [], bk: {}, by: {}, hurtBy: {}, lvq: 0, id: 1, sp: 0, evT: 22, elT: 45, goT: rnd(100, 60), bi: 0, phase: 'play', orb: 0, crT: 4, off: null };
     let k0 = D.w0 || HERO[o.hero].w; if (D.ban) { G.ok = { ...o.ok, w: o.ok.w.filter(k => !D.ban.includes(k)) }; if (D.ban.includes(k0)) k0 = 'machete'; } G.w.push({ k: k0, lv: Math.max(D.l0 || 1, G.ant.includes('arma') ? 3 : 1), cd: .3, hits: {} }); if (G.ant.includes('ingr') && G.ok.p.includes(W[k0].ev.p)) G.p.push({ k: W[k0].ev.p, lv: 1 }); if (G.ant.includes('chan')) G.chan = 1; stats(G); G.hp = G.st.hp; G.rr = 1 + G.st.rr + (G.ant.includes('rr') ? 3 : 0); G.rev = G.st.rev; return G;
   }
   function stats(G) {
     const s = { might: 1, crit: .03, haste: 1, area: 1, speed: 1, hp: 100, regen: 0, armor: 0, xp: 1, luck: 1, mag: 1, coin: 1, burn: 1, rr: 0, rev: 0, esp: 0, ehp: 0, inn: 0, dens: 0, elf: 0, ck: 0, tk: 0 }, add = (o, n = 1) => { for (const k in o) s[k] += o[k] * n; };
-    add(HERO[G.hero].s); const D = MOD[G.mod]; if (D?.s) add(D.s); for (const p of G.p) add(P[p.k].s, p.lv); for (const k in G.lib) if (LIB[k]) add(LIB[k].s, G.lib[k]); for (const k in G.tr) add(TR[k].s, G.tr[k]); if (G.ant.includes('hp')) s.hp += 40; if (G.ant.includes('xp')) s.xp += .2; s.speed = Math.max(.7, s.speed); s.hp = Math.max(30, s.hp); if (D?.hp) s.hp = Math.round(s.hp * D.hp); const old = G.st; G.st = s; if (old && s.hp > old.hp) G.hp += s.hp - old.hp; if (old) G.hp = Math.min(G.hp, s.hp);
+    add(HERO[G.hero].s); const D = MOD[G.mod]; if (D?.s) add(D.s); for (const p of G.p) add(P[p.k].s, p.lv); for (const k in G.lib) if (LIB[k]) add(LIB[k].s, G.lib[k]); for (const k in G.tr) add(TR[k].s, G.tr[k]); if (G.ant.includes('hp')) s.hp += 40; if (G.ant.includes('xp')) s.xp += .2; if (G.al && !G.al.w && !(G.al.dn > 0) && G.al.rk >= 3) s.might += .1; if (G.hero === 'catrin') s.might += .015 * Math.floor((G.kills || 0) / 100); s.speed = Math.max(.7, s.speed); s.hp = Math.max(30, s.hp); if (D?.hp) s.hp = Math.round(s.hp * D.hp); const old = G.st; G.st = s; if (old && s.hp > old.hp) G.hp += s.hp - old.hp; if (old) G.hp = Math.min(G.hp, s.hp);
   }
   // ---------- rejilla ----------
   const grid = new Map(), key = (x, y) => (Math.floor(x) + 5000) * 10007 + Math.floor(y) + 5000;
@@ -120,11 +131,12 @@ const S = (() => {
   function near(x, y, r) { const o = [], R = r + .75; for (let i = Math.floor(x - R); i <= Math.floor(x + R); i++) for (let j = Math.floor(y - R); j <= Math.floor(y + R); j++) { const a = grid.get((i + 5000) * 10007 + j + 5000); if (a) for (const e of a) if (!e.dead) { const q = r + e.r; if ((e.x - x) ** 2 + (e.y - y) ** 2 <= q * q) o.push(e); } } return o; }
   function closest(G, x, y, R, n = 1) { const a = near(x, y, R); a.sort((p, q) => (p.x - x) ** 2 + (p.y - y) ** 2 - (q.x - x) ** 2 - (q.y - y) ** 2); return n === 1 ? a[0] : a.slice(0, n); }
 
-  const hpT = G => { const m = G.t / 60, z = Math.max(0, m - 6); return (1 + z * +(TU.Z || .4)) * (1 + (G.st?.ehp || 0)) * (1 + m * +(TU.A || .7) + m * m * +(TU.B || .4) + m * m * m * +(TU.C || .16)) * (G.pic >= 1 ? 1.2 : 1) * (G.pic >= 5 ? 1.25 : 1); };
+  const PH = G => [1, 1.35, 1.5, 1.7, 2, 2.6][G.pic] * +(TU.PX || 1), PD = [1, 1.15, 1.5, 1.6, 1.8, 2.2], PV = [1, 1, 1.03, 1.12, 1.14, 1.2], PN = [1, 1.05, 1.1, 1.15, 1.35, 1.5];
+  const hpT = G => { const m = G.t / 60, z = Math.max(0, m - 6); return (1 + z * +(TU.Z || .4)) * (1 + (G.st?.ehp || 0)) * (1 + m * +(TU.A || .7) + m * m * +(TU.B || .4) + m * m * m * +(TU.C || .16)) * PH(G); };
   function spawn(G, k, x, y, o = {}) {
     const b = E[k], z = hpT(G); if (x == null) { const a = o.a ?? rnd(TAU), R = o.R || G.R || 11; x = G.x + Math.cos(a) * R; y = G.y + Math.sin(a) * R; }
-    const el = o.elite, hp = b.h * (b.boss ? (G.after ? z * .4 : (G.pic >= 1 ? 1.2 : 1) * (G.pic >= 5 ? 1.25 : 1)) * +(TU.BH || 2.4) * (1 + .35 * G.pls) * (k === 'inspector' ? 1 : +(TU.B2 || 4)) : z) * (el ? 13 : 1);
-    const e = { id: G.id++, k, x, y, hp, mx: hp, s: b.s * (MOD[G.mod]?.sp || 1) * (1 + G.st.esp) * +(TU.SP || 1.1) * (1 + G.t / 60 * +(TU.SG || .05)) * rnd(1.12, .9) * (el ? .9 : 1) * (G.pic >= 3 ? 1.08 : 1), d: b.d * +(TU.D || 1.3) * (1 + Math.max(0, G.t / 60 - 6.5) * +(TU.DZ || .14)) * (1 + G.t / 60 * .1) * (el ? 1.5 : 1) * (G.pic >= 2 ? 1.25 : 1), r: b.r * (el ? 1.7 : 1), el, vx: 0, vy: 0, slow: 0, burn: 0, bt: 0, stun: 0, hit: 0, ph: rnd(6), cd: rnd(4, 1.5), rev: k === 'ultima' ? 2 : 0, dx: o.dx, dy: o.dy, life: o.life };
+    const el = o.elite, hp = b.h * (b.boss ? (G.after ? z * .4 : PH(G)) * +(TU.BH || 2.4) * (1 + .35 * G.pls) * (k === 'inspector' ? 1 : +(TU.B2 || 4)) : z) * (el ? 13 : 1);
+    const e = { id: G.id++, k, x, y, hp, mx: hp, s: b.s * (MOD[G.mod]?.sp || 1) * (1 + G.st.esp) * +(TU.SP || 1.1) * (1 + G.t / 60 * +(TU.SG || .05)) * rnd(1.12, .9) * (el ? .9 : 1) * PV[G.pic], d: b.d * +(TU.D || 1.3) * (1 + Math.max(0, G.t / 60 - 6.5) * +(TU.DZ || .14)) * (1 + G.t / 60 * .1) * (el ? 1.5 : 1) * PD[G.pic], r: b.r * (el ? 1.7 : 1), el, vx: 0, vy: 0, slow: 0, burn: 0, bt: 0, stun: 0, hit: 0, ph: rnd(6), cd: rnd(4, 1.5), rev: k === 'ultima' ? 2 : 0, dx: o.dx, dy: o.dy, life: o.life };
     G.es.push(e); if (b.boss) { e.h0 = G.hc || 0; G.ev.push({ k: 'boss', id: k }); } return e;
   }
   function drop(G, k, x, y, v = 1) { if (k === 'xp') { if (G.gm.length > 260) { const g = pick(G.gm); g.v += v; return; } G.gm.push({ x, y, v, f: 0 }); } else G.it.push({ k, x, y, v, f: 0 }); }
@@ -146,13 +158,13 @@ const S = (() => {
   }
   function kill(G, e) {
     const b = E[e.k]; if (e.rev > 0) { e.rev--; e.hp = e.mx *= .6; e.s *= 1.15; e.stun = 1.6; G.eb = []; G.ev.push({ k: 'revive', x: e.x, y: e.y }); for (let i = 0; i < 10; i++) spawn(G, 'crudo', e.x + Math.cos(i * .63) * 2.4, e.y + Math.sin(i * .63) * 2.4); return; }
-    e.dead = 1; G.kills++; for (const w of G.w) if (w.seal > 0) w.seal -= .25; G.combo++; G.cw = G.ct = Math.max(.6, 2.4 - G.combo * .006); G.best = Math.max(G.best, G.combo); if ([100, 250, 500, 1000].includes(G.combo)) { G.fever = 6; G.ev.push({ k: 'fever' }); }
-    G.chan = Math.min(1, G.chan + (b.boss ? .4 : e.el ? .15 : 1) / (b.boss || e.el ? 1 : 55 + G.cu * 14) * (1 + G.st.ck) * (G.ant.includes('chan') ? 1.3 : 1)); G.ev.push({ k: 'kill', x: e.x, y: e.y, id: e.k, combo: G.combo, boss: b.boss, el: e.el });
+    e.dead = 1; G.kills++; if (G.hero === 'catrin' && G.kills % 100 === 0) stats(G); if (G.ult) G.ult.k++; for (const w of G.w) if (w.seal > 0) w.seal -= .25; G.combo++; G.cw = G.ct = Math.max(.6, 2.4 - G.combo * .006); G.best = Math.max(G.best, G.combo); if ([100, 250, 500, 1000].includes(G.combo)) { G.fever = 6; G.ev.push({ k: 'fever' }); }
+    G.chan = Math.min(1, G.chan + (b.boss ? .4 : e.el ? .15 : 1) / (b.boss || e.el ? 1 : 60 + G.cu * 17) * (1 + G.st.ck) * (1 + .25 * (G.cm.carga || 0)) * (G.ant.includes('chan') ? 1.3 : 1)); G.ev.push({ k: 'kill', x: e.x, y: e.y, id: e.k, combo: G.combo, boss: b.boss, el: e.el });
     let v = b.x; if (b.boss || e.el) for (let i = 0; i < 8; i++) drop(G, 'xp', e.x + rnd(1.2, -1.2), e.y + rnd(1.2, -1.2), Math.ceil((v + (e.el ? 14 : 0)) / 8)); else if (e.k !== 'dorado') drop(G, 'xp', e.x, e.y, v);
     if (Math.random() < .035 * G.st.luck) drop(G, 'coin', e.x + .2, e.y, 1); if (Math.random() < .0035 * G.st.luck) drop(G, 'taco', e.x, e.y);
     if (e.k === 'dorado') for (let i = 0; i < 12; i++) drop(G, 'coin', e.x + rnd(1.3, -1.3), e.y + rnd(1.3, -1.3), 2);
     if (e.el || b.boss) drop(G, 'chest', e.x, e.y, b.boss ? 2 : 1); if (e.k === 'compas') for (let i = -1; i < 2; i += 2) spawn(G, 'crudo', e.x + i * .3, e.y);
-    if (b.boss) { G.bk[e.k] = 1; if (e.k === 'inspector' && e.h0 === (G.hc || 0)) G.limpio = 1; G.eb = []; G.tg = []; drop(G, 'taco', e.x + 1, e.y); for (let i = 0; i < 10; i++) drop(G, 'coin', e.x + rnd(1.6, -1.6), e.y + rnd(1.6, -1.6), 2); if (e.k === 'ultima' && !G.won) { G.won = 1; G.wt = 2.2; } }
+    if (b.boss) { G.bk[e.k] = 1; if (e.k === 'inspector' && e.h0 === (G.hc || 0)) G.limpio = 1; G.eb = []; G.tg = []; drop(G, 'taco', e.x + 1, e.y); for (let i = 0; i < 10; i++) drop(G, 'coin', e.x + rnd(1.6, -1.6), e.y + rnd(1.6, -1.6), 2); if (!G.after) G.cmq++; if (e.k === (G.pic >= 5 ? 'dueno' : 'ultima') && !G.won) { G.won = 1; G.wt = 2.2; G.cmq = 0; } else if (e.k === 'ultima' && G.pic >= 5 && !G.after) G.dt = 4; }
   }
   function hurt(G, d, by) {
     if (G.inv > 0 || G.phase !== 'play' || G.wt > 0) return; G.hc = (G.hc || 0) + 1; d *= Math.max(.3, 1 - G.st.armor) * (1 + G.st.inn); G.hp -= d; G.inv = .45; G.hurtBy[by] = (G.hurtBy[by] || 0) + d; G.ev.push({ k: 'hurt', d });
@@ -175,16 +187,19 @@ const S = (() => {
   const drip = (G, q, d, by, o) => G.sh.length < 420 && G.sh.push({ k: 'corn', x: G.x, y: G.y, vx: Math.cos(q) * 9, vy: Math.sin(q) * 9, u: 0, d, pc: 0, hs: new Set(), by, ...o });
   FIRE.cohete = (G, w, d, a) => { const t = near(G.x, G.y, 8); if (!t.length) return false; if (w.ev) { w.s = (w.s || 0) + .7; const q = w.s, R = rnd(5.5, 2.5); G.sh.push({ k: 'rock', x: G.x, y: G.y, x0: G.x, y0: G.y, tx: G.x + Math.cos(q) * R, ty: G.y + Math.sin(q) * R, u: 0, T: .4, r: 1.15 * a, d, n: 7 }); return; } for (let i = 0; i < wn(w); i++) { const e = pick(t); G.sh.push({ k: 'rock', x: G.x, y: G.y, x0: G.x, y0: G.y, tx: e.x, ty: e.y, u: -i * .13, T: .5, r: 1.05 * a, d, n: 5 }); } };
   FIRE.chesco = (G, w, d, a) => { const q = Math.atan2(G.fy, G.fx), n = w.ev ? 4 : wn(w); for (let i = 0; i < n; i++) drip(G, w.ev ? q + i * TAU / 4 + rnd(.16, -.16) : q + (n > 1 ? (i - (n - 1) / 2) * .3 : 0) + rnd(.14, -.14), d, 'chesco', { L: .5 * a, kb: 2.2, st: w.ev ? .35 : 0, pc: w.lv >= 3 ? 1 : 0, c: '#8a3f1a', z0: .15 }); };
+  FIRE.escoba = (G, w, d, a) => { const q = Math.atan2(G.fy, G.fx), n = w.ev ? 4 : wn(w); for (let i = 0; i < n; i++) { const g = q + (w.ev ? i * TAU / 4 : i * Math.PI); G.sh.push({ k: 'broom', x: G.x, y: G.y, vx: Math.cos(g) * 6.5, vy: Math.sin(g) * 6.5, u: 0, T: .75, r: 1.15 * a, d, ev: w.ev, hs: new Set() }); } G.ev.push({ k: 'sweep' }); };
   const disc = (G, q, d, a, ev) => G.sh.push({ k: 'disc', x: G.x, y: G.y, vx: Math.cos(q) * 8.5, vy: Math.sin(q) * 8.5, u: 0, T: .55 * Math.sqrt(a), r: .42 * a, d, ev, hs: new Set() });
   const corn = (G, q, d, pc) => G.sh.push({ k: 'corn', x: G.x, y: G.y, vx: Math.cos(q) * 9, vy: Math.sin(q) * 9, u: 0, d, pc: pc ? (pc > 1 ? 2 : 1) : 0, sl: pc > 1, hs: new Set() });
   const orbN = w => w.ev ? 8 : wn(w), orbR = (G, w, i) => w.ev ? (1.3 + (Math.sin(G.orb * .55 + i * .8) + 1) * .95) * G.st.area : (1.3 + .05 * w.lv) * G.st.area;
+  const off = (G, w, i) => (w.off?.[i] || 0) > G.t;
+  function tapar(G, w, i, X, Y, R) { for (const p of G.eb) if (p.k === 'influ' && p.t > 0 && hyp(p.x - X, p.y - Y) < R + .2) { p.t = 0; (w.off ??= {})[i] = G.t + 3; G.blq = (G.blq || 0) + 1; G.ev.push({ k: 'block', x: X, y: Y }); return true; } return false; }
   const gira = (G, i) => { const q = -G.orb * .8 + i * TAU / 8, R = 2.75 * G.st.area; return [G.x + Math.cos(q) * R, G.y + Math.sin(q) * R]; };
   function arms(G, dt) {
-    const hs = G.st.haste * (G.fever > 0 ? 1.8 : 1); G.orb += dt * 2.7 * hs;
+    const hs = G.st.haste * (G.fever > 0 ? 2 : 1); G.orb += dt * 2.7 * hs;
     for (const w of G.w) {
       if (w.seal > 0) { w.seal -= dt; continue; } const d = wd(G, w), a = wa(G, w);
-      if (w.k === 'trompo') { const n = orbN(w); for (let i = 0; i < n; i++) { const q = G.orb + i * TAU / n, R = orbR(G, w, i); for (const e of near(G.x + Math.cos(q) * R, G.y + Math.sin(q) * R, .34 * a)) { if ((w.hits[e.id] || 0) > G.t) continue; w.hits[e.id] = G.t + .42 / hs; hit(G, e, d, { kb: w.ev ? -2.5 : 3.2, by: 'trompo' }); } } if (Math.random() < .004) for (const k in w.hits) if (w.hits[k] < G.t) delete w.hits[k]; continue; }
-      if (w.k === 'tortilla' && w.pl === 'huarache') { for (let i = 0; i < 8; i++) { const [X, Y] = gira(G, i); for (const e of near(X, Y, .42 * a)) { if ((w.hits[e.id] || 0) > G.t) continue; w.hits[e.id] = G.t + .4 / hs; hit(G, e, d, { kb: 2, by: 'tortilla' }); } } if (Math.random() < .004) for (const k in w.hits) if (w.hits[k] < G.t) delete w.hits[k]; continue; }
+      if (w.k === 'trompo') { const n = orbN(w); for (let i = 0; i < n; i++) { const q = G.orb + i * TAU / n, R = orbR(G, w, i); if (off(G, w, i) || tapar(G, w, i, G.x + Math.cos(q) * R, G.y + Math.sin(q) * R, .34 * a)) continue; for (const e of near(G.x + Math.cos(q) * R, G.y + Math.sin(q) * R, .34 * a)) { if ((w.hits[e.id] || 0) > G.t) continue; w.hits[e.id] = G.t + .42 / hs; hit(G, e, d, { kb: w.ev ? -2.5 : 3.2, by: 'trompo' }); } } if (Math.random() < .004) for (const k in w.hits) if (w.hits[k] < G.t) delete w.hits[k]; continue; }
+      if (w.k === 'tortilla' && w.pl === 'huarache') { for (let i = 0; i < 8; i++) { if (off(G, w, i)) continue; const [X, Y] = gira(G, i); if (tapar(G, w, i, X, Y, .42 * a)) continue; for (const e of near(X, Y, .42 * a)) { if ((w.hits[e.id] || 0) > G.t) continue; w.hits[e.id] = G.t + .4 / hs; hit(G, e, d, { kb: 2, by: 'tortilla' }); } } if (Math.random() < .004) for (const k in w.hits) if (w.hits[k] < G.t) delete w.hits[k]; continue; }
       if (w.k === 'perro') { const n = w.ev ? 5 : wn(w); while (G.dogs.length < n) G.dogs.push({ x: G.x, y: G.y, cd: 0, f: 1 }); continue; }
       w.cd -= dt * hs; if (w.cd <= 0) { const C = W[w.k].cd * (1 - .05 * (w.lv - 1)); w.cd = FIRE[w.k](G, w, d, a) === false ? .15 : w.ev ? (w.k === 'elote' ? .07 : w.k === 'horchata' ? .45 : w.k === 'machete' ? .5 : w.k === 'cohete' ? .3 : C) : C; }
     }
@@ -201,6 +216,7 @@ const S = (() => {
       if (s.k === 'disc') { if (s.u < s.T) { s.x += s.vx * dt; s.y += s.vy * dt; } else { if (!s.b) { s.b = 1; s.hs.clear(); } const dx = G.x - s.x, dy = G.y - s.y, q = hyp(dx, dy); if (q < .4 || s.u > 4) { s.dead = 1; continue; } s.x += dx / q * 10 * dt; s.y += dy / q * 10 * dt; } for (const e of near(s.x, s.y, s.r)) if (!s.hs.has(e.id)) { s.hs.add(e.id); hit(G, e, s.d, { kb: 1.5, burn: s.ev ? s.d * .5 : 0, by: 'tortilla' }); } }
       else if (s.k === 'corn') { s.x += s.vx * dt; s.y += s.vy * dt; if (s.u > (s.L || .85)) s.dead = 1; for (const e of near(s.x, s.y, .12)) if (!s.hs.has(e.id)) { s.hs.add(e.id); hit(G, e, s.d, { kb: s.kb || 1.4, slow: s.sl ? 1 : 0, stun: s.st || 0, by: s.by || 'elote' }); if (s.pc-- <= 0) { s.dead = 1; break; } } }
       else if (s.k === 'bomb') { const k = Math.min(1, s.u / s.T); s.x = s.x0 + (s.tx - s.x0) * k; s.y = s.y0 + (s.ty - s.y0) * k; s.z = Math.sin(k * Math.PI) * 1.6; if (k >= 1) { s.dead = 1; boom(G, s.x, s.y, s.r, s.d, 'molca', { crit: s.ev ? .4 : 0, kb: 1 }); if (G.zn.length < 40) G.zn.push({ x: s.x, y: s.y, r: s.r, t: s.ev ? 4 : 2.2, d: s.d * .4, tk: 0 }); G.ev.push({ k: 'splash', x: s.x, y: s.y, r: s.r }); } }
+      else if (s.k === 'broom') { s.x += s.vx * dt; s.y += s.vy * dt; if (s.u > s.T) s.dead = 1; for (const p of G.eb) if (hyp(p.x - s.x, p.y - s.y) < s.r + .2) p.t = 0; for (const e of near(s.x, s.y, s.r)) if (!s.hs.has(e.id)) { s.hs.add(e.id); hit(G, e, s.d, { kb: 8, x: s.x - s.vx * .2, y: s.y - s.vy * .2, burn: s.ev ? s.d * .5 : 0, by: 'escoba' }); } }
       else if (s.k === 'rock') { const k = Math.min(1, s.u / s.T); s.x = s.x0 + (s.tx - s.x0) * k; s.y = s.y0 + (s.ty - s.y0) * k; if (k >= 1) { s.dead = 1; boom(G, s.x, s.y, s.r, s.d, 'cohete', { kb: 4 }); G.ev.push({ k: 'firew', x: s.x, y: s.y, r: s.r }); const o = rnd(TAU); for (let i = 0; i < s.n; i++) nue.push({ k: 'corn', x: s.x, y: s.y, vx: Math.cos(o + i * TAU / s.n) * 6, vy: Math.sin(o + i * TAU / s.n) * 6, u: 0, L: .32, d: s.d * .35, pc: 0, hs: new Set(), by: 'cohete', c: ['#ff6fb0', '#ffc928', '#19cdbb'][i % 3] }); } }
       else if (s.k === 'mine') { if (s.u > .35 && (s.u > 7 || near(s.x, s.y, .5).length)) { s.dead = 1; bang(G, s.x, s.y, s.r, s.d); if (s.ev && !s.ch) for (let i = 0; i < 4; i++) { const q = i * 1.57 + rnd(1); G.sh.push({ k: 'mine', x: s.x + Math.cos(q) * s.r * 1.15, y: s.y + Math.sin(q) * s.r * 1.15, u: 6.75 - i * .1, d: s.d * .7, r: s.r * .85, ev: 1, ch: 1 }); } } }
       else if (s.k === 'chan') { let e = s.e; if (!e || e.dead) e = s.e = closest(G, s.x, s.y, 6); if (!e || s.u > 3) { s.dead = 1; continue; } const dx = e.x - s.x, dy = e.y - s.y, q = hyp(dx, dy) || 1, k = Math.min(1, dt * 7); s.vx += (dx / q * 11 - s.vx) * k; s.vy += (dy / q * 11 - s.vy) * k; s.x += s.vx * dt; s.y += s.vy * dt; if (q < .45 + e.r) { s.dead = 1; boom(G, e.x, e.y, s.r, s.d * .5, 'abuela', { kb: 3 }); hit(G, e, s.d * .5, { stun: .5, by: 'abuela' }); G.ev.push({ k: 'chan', x: e.x, y: e.y, r: s.r }); } }
@@ -210,7 +226,43 @@ const S = (() => {
     G.sh = G.sh.filter(s => !s.dead); if (nue.length && G.sh.length < 420) G.sh.push(...nue); G.zn = G.zn.filter(z => z.t > 0);
   }
   const bang = (G, x, y, r, d) => { boom(G, x, y, r, d, 'gas', { kb: 7 }); G.ev.push({ k: 'boom', x, y, r }); };
-  function chancla(G) { if (G.chan < 1 || G.phase !== 'play') return false; G.chan = 0; G.cu++; const r = 4.6; G.eb = []; G.inv = Math.max(G.inv, .7); G.ev.push({ k: 'ult', r }); for (const e of near(G.x, G.y, r)) hit(G, e, (45 + 25 * hpT(G)) / G.st.might * (E[e.k].boss ? 2.2 : 1), { kb: 9, stun: 1.2, by: 'chancla' }); return true; }
+  const ultD = G => (45 + 25 * hpT(G)) * (1 + .3 * (G.cm.fuerza || 0)), ultF = { chuy: 1, guera: .6, beto: 1.4, concha: .42, catrin: .8 }, ultR = G => 4.6 * (1 + .2 * (G.cm.alcance || 0));
+  function pegaU(G, e, k, o = {}) { if (e.dead) return; const h = Math.max(0, e.hp), B = E[e.k].boss; hit(G, e, ultD(G) * k / G.st.might * (B ? 2.2 : 1), { kb: 9, stun: 1.2, by: 'chancla', ...o }); if (G.ult) { G.ult.g++; if (B) G.ult.b = Math.max(G.ult.b, 0) + (h - Math.max(0, e.hp)) / e.mx; } }
+  function golpe(G, f) {
+    const h = G.hero, R = ultR(G), k = (ultF[h] || 1) * f;
+    if (h === 'guera') { G.ev.push({ k: 'ult', r: R * 1.1, h }); for (const e of near(G.x, G.y, R * 1.1)) pegaU(G, e, k, { burn: 26 * hpT(G) / 6 }); for (let i = 0; i < 9; i++) G.zn.push({ x: G.x + Math.cos(i * .7) * R * .7, y: G.y + Math.sin(i * .7) * R * .7, r: 1.3, t: 3.5, d: 8 * hpT(G) / 4, tk: 0 }); }
+    else if (h === 'beto') { G.dash = { t: .38, vx: G.fx * R * 3.1, vy: G.fy * R * 3.1, k, hs: new Set() }; G.inv = Math.max(G.inv, .75); G.ev.push({ k: 'dash' }); }
+    else if (h === 'concha') { for (let i = 0; i < 12; i++) (G.rain ??= []).push({ t: i * .11, k, R }); G.ev.push({ k: 'ult', r: 1.5, h }); }
+    else if (h === 'catrin') { G.ev.push({ k: 'ult', r: R * .95, h }); for (const e of near(G.x, G.y, R * .95)) { pegaU(G, e, k); if (e.dead) { G.ev.push({ k: 'firew', x: e.x, y: e.y, r: 1.2 }); for (const q of near(e.x, e.y, 1.3)) pegaU(G, q, k * .4, { x: e.x, y: e.y, kb: 3 }); } } }
+    else { G.ev.push({ k: 'ult', r: R, h }); for (const e of near(G.x, G.y, R)) pegaU(G, e, k); }
+  }
+  function chancla(G) {
+    if (G.chan < 1 || G.phase !== 'play') return false; G.chan = 0; G.cu++; G.eb = []; G.inv = Math.max(G.inv, .7); G.ult = { k: 0, g: 0, b: -1, t: G.hero === 'concha' ? 1.9 : G.hero === 'beto' ? .6 : .5 }; golpe(G, 1); if (G.cm.eco) G.eco = G.hero === 'concha' ? 1.6 : .45; if (G.eco) G.ult.t += G.hero === 'concha' ? 1.7 : .7; if (G.cm.iman) G.gm.forEach(g => g.f ||= 1); return true;
+  }
+  function ultStep(G, dt) {
+    if (G.eco > 0 && (G.eco -= dt) <= 0) { G.eco = 0; golpe(G, .5); }
+    if (G.dash) { const D = G.dash; D.t -= dt; G.x += D.vx * dt; G.y += D.vy * dt; for (const e of near(G.x, G.y, 1.7)) if (!D.hs.has(e.id)) { D.hs.add(e.id); pegaU(G, e, D.k); } if (D.t <= 0) G.dash = null; }
+    if (G.rain) { for (const q of G.rain) if ((q.t -= dt) <= 0) { const c = near(G.x, G.y, q.R * 1.4), e = c.length ? pick(c) : null, X = e ? e.x : G.x + rnd(4, -4), Y = e ? e.y : G.y + rnd(4, -4); G.ev.push({ k: 'cae', x: X, y: Y }); for (const o of near(X, Y, 1.5)) pegaU(G, o, q.k, { x: X, y: Y }); } G.rain = G.rain.filter(q => q.t > 0); if (!G.rain.length) G.rain = null; }
+    if (G.ult && (G.ult.t -= dt) <= 0) { const U = G.ult; G.ult = null; G.cs.n++; G.cs.k += U.k; if (G.cm.cura) G.hp = Math.min(G.st.hp, G.hp + Math.min(30, U.g / 2)); G.ev.push({ k: 'ultres', n: U.k, g: U.g, b: U.b }); }
+  }
+  // ---------- chalán y ofrendas ----------
+  const NOM = ['Chava', 'Nacho', 'Lupita', 'Toño', 'Meche', 'Beny'];
+  function aliado(G, dt) {
+    let a = G.al; if (!a) { if ((G.alT -= dt) <= 0) { const q = rnd(TAU), R = 7.5; a = G.al = { x: G.x + Math.cos(q) * R, y: G.y + Math.sin(q) * R, w: 1, p: 0, life: 45, rk: 0, xp: 0, dn: 0, inv: 0, cd: 0, tc: 20, gr: 8, n: pick(NOM), f: 1 }; for (let i = 0; i < 9; i++) spawn(G, 'crudo', a.x + Math.cos(i * .7) * 1.7, a.y + Math.sin(i * .7) * 1.7); G.ev.push({ k: 'auxilio', n: a.n }); } return; }
+    const q = hyp(G.x - a.x, G.y - a.y); if (a.w) { a.life -= dt; if (q < 1.5) a.p += dt; else a.p = Math.max(0, a.p - dt * .5); if (a.p >= 1.2) { a.w = 0; a.hp = a.mx = vidaA(G, 0); G.ev.push({ k: 'chalan', n: a.n }); } else if (a.life <= 0) { G.al = null; G.alT = 50; G.ev.push({ k: 'alfue' }); } return; }
+    if (a.dn > 0) { a.dn -= dt; if (a.dn <= 0) { a.hp = a.mx = vidaA(G, a.rk); a.inv = 2; a.x = G.x + .8; a.y = G.y; stats(G); } return; }
+    if (a.inv > 0) a.inv -= dt; a.mx = vidaA(G, a.rk); a.hp = Math.min(a.mx, a.hp + a.mx * .025 * dt); if (q > 12) { a.x = G.x + 1; a.y = G.y; }
+    if (a.rk < 3 && (a.xp += dt) >= RKT[a.rk]) { a.xp = 0; a.rk++; a.hp = a.mx = vidaA(G, a.rk); if (a.rk === 3) G.mae = 1; stats(G); G.ev.push({ k: 'rango', x: a.x, y: a.y, n: a.n, rk: a.rk }); }
+    const c = near(a.x, a.y, 1.1), tx = G.x - G.fx * 1.1 + .3, ty = G.y - G.fy * 1.1 + .3; let dx = tx - a.x, dy = ty - a.y, l = hyp(dx, dy); if (l > .3) { dx /= l; dy /= l; } else dx = dy = 0; for (const e of c) { const z = hyp(a.x - e.x, a.y - e.y) || .1; dx += (a.x - e.x) / z * .5; dy += (a.y - e.y) / z * .5; } l = hyp(dx, dy); a.mv = l > .2; if (a.mv) { const v = 3.3 * G.st.speed * dt / Math.max(1, l); a.x += dx * v; a.y += dy * v; if (Math.abs(dx) > .15) a.f = dx < 0 ? -1 : 1; }
+    if (a.inv <= 0) for (const e of near(a.x, a.y, .3)) if (E[e.k].d) { a.hp -= e.d * .8; a.inv = .6; if (a.hp <= 0) { const o = a.rk; a.rk = Math.max(0, a.rk - 1); a.xp = 0; a.dn = 9; stats(G); G.ev.push({ k: 'alcae', x: a.x, y: a.y, n: a.n, b: o > a.rk }); return; } break; }
+    a.cd -= dt * (G.fever > 0 ? 2 : 1); if (a.cd <= 0) { const t = near(a.x, a.y, 6).sort((p, r) => (p.x - a.x) ** 2 + (p.y - a.y) ** 2 - (r.x - a.x) ** 2 - (r.y - a.y) ** 2), n = a.rk ? 2 : 1; if (t.length) { a.cd = [1.1, .8, .65, .5][a.rk]; for (let i = 0; i < n; i++) { const e = t[i % t.length], g = Math.atan2(e.y - a.y, e.x - a.x) + (i >= t.length ? .25 : 0); G.sh.push({ k: 'corn', x: a.x, y: a.y, vx: Math.cos(g) * 9, vy: Math.sin(g) * 9, u: 0, d: 13 * (1 + a.rk * .7) * (1 + G.t / 75), pc: a.rk >= 2 ? 1 : 0, hs: new Set(), by: 'chalan', c: '#9fdc3a', kb: 2 }); } } }
+    if (a.rk >= 2 && (a.tc -= dt) <= 0) { a.tc = 40; drop(G, 'taco', a.x, a.y); } if (a.rk >= 3 && (a.gr -= dt) <= 0) { a.gr = 13; for (const e of near(a.x, a.y, 3.2)) hit(G, e, 20, { stun: 1.3, kb: 4, x: a.x, y: a.y, by: 'chalan' }); G.ev.push({ k: 'grito', x: a.x, y: a.y }); }
+  }
+  const vidaA = (G, k) => (60 + 35 * k) * (1 + G.t / 60 * .16);
+  function ofrenda(G, dt) {
+    let o = G.of; if (!o) { if ((G.ofT -= dt) <= 0) { const q = rnd(TAU); G.of = { x: G.x + Math.cos(q) * 6, y: G.y + Math.sin(q) * 6, p: 0, life: 24 }; G.ev.push({ k: 'ofr' }); } return; }
+    o.life -= dt; if (hyp(o.x - G.x, o.y - G.y) < 1.7) { if (!o.on) { o.on = 1; for (let i = 0; i < 14 + G.t / 25; i++) spawn(G, 'crudo', o.x + Math.cos(i) * 6, o.y + Math.sin(i) * 6); } o.p += dt; o.life = Math.max(o.life, 2); if (o.p >= 3.5) { G.hp = Math.min(G.st.hp, G.hp + 30); if (G.mod !== 'chancla') G.chan = Math.min(1, G.chan + .5); G.of = null; G.ofT = 38; G.ev.push({ k: 'ofrok', x: o.x, y: o.y }); return; } } if (o.life <= 0) { G.of = null; G.ofT = 25; }
+  }
 
   // ---------- enemigos ----------
   const shootAt = (G, e, n, v, sp) => { const q = Math.atan2(G.y - e.y, G.x - e.x); for (let i = 0; i < n; i++) { const a = n > 6 ? i * TAU / n + (e.of || 0) : q + (i - (n - 1) / 2) * sp; G.eb.push({ x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 6, d: e.d * .7, k: e.k }); } };
@@ -224,12 +276,13 @@ const S = (() => {
       else if (e.k === 'dorado') { dx = -dx; dy = -dy; e.fc = -e.fc; v *= q < 4 ? 1 : .55; e.life -= dt; if (e.life <= 0) { e.dead = 2; G.ev.push({ k: 'gone' }); continue; } }
       else if (e.k === 'influ' && !e.el) { if (q < 4.6) { v = q < 3.4 ? -v * .6 : 0; } e.cd -= dt; if (e.cd <= 0 && q < 8) { e.cd = 3.6; shootAt(G, e, 1, 3.4, 0); } }
       if (e.k !== 'mariachi' && !b.boss) for (const m of mar) if (!m.dead && (m.x - e.x) ** 2 + (m.y - e.y) ** 2 < 5) { v *= 1.35; break; }
-      if (e.k === 'mamado' || e.k === 'suegra') { // embestida
-        if (e.ch > 0) { e.ch -= dt; dx = e.cx; dy = e.cy; v = e.k === 'suegra' ? 8 : 6.5; } else if (e.wn > 0) { e.wn -= dt; v = 0; if (e.wn <= 0) { e.ch = e.k === 'suegra' ? .75 : .65; } } else { e.cd -= dt; if (e.cd <= 0 && q < 7) { e.cd = e.k === 'suegra' ? 3.6 : 5; e.wn = .75; e.cx = dx; e.cy = dy; v = 0; } }
+      if (e.k === 'mamado' || e.k === 'suegra' || e.k === 'dueno') { // embestida
+        if (e.ch > 0) { e.ch -= dt; dx = e.cx; dy = e.cy; v = b.boss ? 8 : 6.5; } else if (e.wn > 0) { e.wn -= dt; v = 0; if (e.wn <= 0) { e.ch = b.boss ? .75 : .65; } } else { e.cd -= dt; if (e.cd <= 0 && q < 7) { e.cd = b.boss ? 3.6 : 5; e.wn = .75; e.cx = dx; e.cy = dy; v = 0; } }
       }
       if (b.boss) {
         e.c2 = (e.c2 ?? 3) - dt; if (e.c2 <= 0) {
           if (e.k === 'inspector') { e.of = rnd(TAU); shootAt(G, e, 11, 2.6, 0); e.nn = (e.nn || 0) + 1; e.c2 = 3.2; if (e.nn % 4 === 0) { const o = G.w.filter(w => !w.sec && !(w.seal > 0)); if (o.length > 1) { const w = pick(o); w.seal = 3.5; if (w.pl) G.w.forEach(q => { if (q !== w && q.sec === w.k) q.seal = 3.5; }); G.ev.push({ k: 'seal', w: w.k }); } } }
+          else if (e.k === 'dueno') { e.c2 = 2.9; e.nn = (e.nn || 0) + 1; e.of = rnd(TAU); shootAt(G, e, 13, 2.7, 0); if (e.nn % 2 === 0) for (let i = 0; i < 4; i++) G.tg.push({ x: G.x + rnd(2.4, -2.4) * (i ? 1 : 0), y: G.y + rnd(2.4, -2.4) * (i ? 1 : 0), r: 1.2, t: 1.1 + i * .12, T: 1.1 + i * .12, d: e.d, fx: e.x, fy: e.y }); if (e.nn % 3 === 0) { for (let i = 0; i < 8; i++) spawn(G, pick(['godin', 'godin', 'mamado']), e.x + rnd(2, -2), e.y + rnd(2, -2)); G.ev.push({ k: 'say', x: e.x, y: e.y, t: pick(['¡La renta sube cada mes!', 'Ese local ya lo prometí', '¿Y el depósito?', 'Son tres meses por adelantado']) }); } }
           else if (e.k === 'suegra') { e.c2 = 7; for (let i = 0; i < 9; i++) spawn(G, 'godin', e.x + rnd(2, -2), e.y + rnd(2, -2)); G.ev.push({ k: 'say', x: e.x, y: e.y, t: pick(['¿Y a esto le llaman taco?', '¡Cuñados, éntrenle!', 'Mi hija merecía más']) }); shootAt(G, e, 5, 3.6, .3); }
           else { e.c2 = 2.3 - (2 - e.rev) * .35; const n = 3 + (2 - e.rev); for (let i = 0; i < n; i++) G.tg.push({ x: G.x + G.mx * 1.2 * i / n + rnd(1.5, -1.5) * (i ? 1 : 0), y: G.y + G.my * 1.2 * i / n + rnd(1.5, -1.5) * (i ? 1 : 0), r: 1.15, t: .95 + i * .12, T: .95 + i * .12, d: e.d, fx: e.x, fy: e.y }); if (Math.random() < .35) { e.of = rnd(TAU); shootAt(G, e, 12, 2.8, 0); } if (Math.random() < .3) G.ev.push({ k: 'say', x: e.x, y: e.y, t: pick(['¡No sean putos!', 'Yo pago la otra', '¡Ni es tan tarde!']) }); }
         }
@@ -245,20 +298,20 @@ const S = (() => {
     for (const z of G.tg) { z.t -= dt; if (z.t <= 0) { G.ev.push({ k: 'bottle', x: z.x, y: z.y, r: z.r }); if (hyp(z.x - G.x, z.y - G.y) < z.r + .1) hurt(G, z.d, 'ultima'); } } G.tg = G.tg.filter(z => z.t > 0);
   }
   function director(G, dt) {
-    const t = G.t, boss = G.es.some(e => E[e.k].boss), want = (13 + t * +(TU.N || .36)) * (boss ? .6 : 1) * (G.pic >= 4 ? 1.25 : 1) * (1 + G.st.dens); G.sp += dt * (2 + t / 38); if (G.sp > 6) G.sp = 6;
-    while (G.sp >= 1) { G.sp--; if (G.es.length >= Math.min(230, want)) break; const ks = Object.keys(E).filter(k => E[k].w && E[k].a <= t); let s = ks.reduce((a, k) => a + E[k].w, 0) * Math.random(), k = 'crudo'; for (const q of ks) { s -= E[q].w; if (s <= 0) { k = q; break; } } spawn(G, k); }
+    const t = G.t, boss = G.es.some(e => E[e.k].boss), want = (13 + t * +(TU.N || .36)) * (boss ? .6 : 1) * PN[G.pic] * (1 + G.st.dens); G.sp += dt * (2 + t / 38); if (G.sp > 6) G.sp = 6;
+    while (G.sp >= 1) { G.sp--; if (G.es.length >= Math.min(G.pic >= 4 ? 260 : 230, want)) break; const ks = Object.keys(E).filter(k => E[k].w && E[k].a <= t); let s = ks.reduce((a, k) => a + E[k].w, 0) * Math.random(), k = 'crudo'; for (const q of ks) { s -= E[q].w; if (s <= 0) { k = q; break; } } spawn(G, k); }
     if ((G.evT -= dt) <= 0) { // sucesos
       G.evT = (30 - Math.min(10, t / 60)) * (t > 420 ? .6 : 1) * (G.mod === 'palomas' ? .4 : 1); const o = G.mod === 'palomas' ? ['parvada'] : ['bola', ...(t > 75 || G.mod === 'palomas' ? ['parvada', 'parvada'] : []), ...(t > 60 ? ['estampida'] : [])], k = pick(o), R = G.R || 11;
       if (k === 'bola') { const n = 16 + t / 18 | 0; for (let i = 0; i < n; i++) spawn(G, 'crudo', null, null, { a: i * TAU / n, R: R * .92 }); G.ev.push({ k: 'event', t: '¡Te rodearon!' }); }
       else if (k === 'parvada') { const a = rnd(TAU), n = 14 + t / 30 | 0; for (let i = 0; i < n; i++) { const l = rnd(4, -4), b = rnd(4) + R; spawn(G, 'paloma', G.x - Math.cos(a) * b - Math.sin(a) * l, G.y - Math.sin(a) * b + Math.cos(a) * l, { dx: Math.cos(a), dy: Math.sin(a), life: 9 }); } G.ev.push({ k: 'event', t: '¡Palomas!' }); }
       else { const a = rnd(TAU); for (let i = 0; i < 14 + t / 25; i++) spawn(G, 'godin', null, null, { a: a + rnd(.5, -.5), R: R + rnd(3) }); G.ev.push({ k: 'event', t: '¡Se les hizo tarde!' }); }
     }
-    if ((G.elT -= dt) <= 0 && !boss) { G.elT = (G.mod === 'pesados' ? 24 : 48) / (1 + G.st.elf); spawn(G, pick(t < 120 ? ['crudo', 'godin'] : t < 260 ? ['crudo', 'mariachi', 'influ'] : ['mamado', 'compas', 'mariachi']), null, null, { elite: 1 }); if (t > 420) spawn(G, pick(['mamado', 'compas', 'influ']), null, null, { elite: 1 }); G.ev.push({ k: 'elite' }); }
+    if ((G.elT -= dt) <= 0 && !boss) { G.elT = (G.mod === 'pesados' ? 24 : G.pic >= 4 ? 34 : 48) / (1 + G.st.elf); spawn(G, pick(t < 120 ? ['crudo', 'godin'] : t < 260 ? ['crudo', 'mariachi', 'influ'] : ['mamado', 'compas', 'mariachi']), null, null, { elite: 1 }); if (t > 420) spawn(G, pick(['mamado', 'compas', 'influ']), null, null, { elite: 1 }); G.ev.push({ k: 'elite' }); }
     if ((G.goT -= dt) <= 0) { G.goT = rnd(110, 70); spawn(G, 'dorado', null, null, { R: 5.5, life: 14 }); G.ev.push({ k: 'gold' }); }
     if ((G.crT -= dt) <= 0) { G.crT = G.map === 1 ? 6 : 9; if (G.it.filter(i => i.k === 'crate').length < 5) { const a = rnd(TAU), R = rnd(8, 5); drop(G, 'crate', G.x + Math.cos(a) * R, G.y + Math.sin(a) * R); } G.it = G.it.filter(i => i.k !== 'crate' || hyp(i.x - G.x, i.y - G.y) < 18); }
     if (G.map === 1 && (G.torT -= dt) <= 0) { G.torT = rnd(17, 12); const a = rnd(TAU), o = rnd(2.5, -2.5), R = (G.R || 11) + 3; G.tor.push({ x: G.x - Math.cos(a) * R - Math.sin(a) * o, y: G.y - Math.sin(a) * R + Math.cos(a) * o, dx: Math.cos(a), dy: Math.sin(a), w: 1.5, l: R * 2.2, id: new Set() }); G.ev.push({ k: 'torito' }); }
     for (const q of G.tor) { if (q.w > 0) { q.w -= dt; continue; } q.x += q.dx * 8.5 * dt; q.y += q.dy * 8.5 * dt; q.l -= 8.5 * dt; for (const e of near(q.x, q.y, 1)) if (!q.id.has(e.id)) { q.id.add(e.id); hit(G, e, 35 * hpT(G) / G.st.might, { kb: 8, x: q.x, y: q.y, by: 'torito' }); } if (hyp(q.x - G.x, q.y - G.y) < .95) hurt(G, 20, 'torito'); } G.tor = G.tor.filter(q => q.l > 0);
-    const bt = [180, 360, END], bs = ['inspector', 'suegra', 'ultima']; if (G.bi < 3 ? t >= bt[G.bi] : G.after && t >= G.nb) { spawn(G, G.bi < 3 ? bs[G.bi] : pick(bs)); G.bi++; if (G.bi >= 3) G.nb = t + 75; }
+    const bt = [180, 360, END], bs = ['inspector', 'suegra', 'ultima']; if (G.dt > 0 && (G.dt -= dt) <= 0) spawn(G, 'dueno'); if (G.bi < 3 ? t >= bt[G.bi] : G.after && t >= G.nb) { spawn(G, G.bi < 3 ? bs[G.bi] : pick(bs)); G.bi++; if (G.bi >= 3) G.nb = t + 75; }
   }
   function pickups(G, dt) {
     const M = 1.25 * G.st.mag; for (const g of G.gm) { const dx = G.x - g.x, dy = G.y - g.y, q = hyp(dx, dy); if (g.f || q < M) { g.f += dt * 26; const m = Math.min(q, (3 + g.f) * dt); g.x += dx / (q || 1) * m; g.y += dy / (q || 1) * m; if (q < .4) { g.dead = 1; G.xp += g.v * G.st.xp; G.ev.push({ k: 'xp' }); while (G.xp >= need(G.lv)) { G.xp -= need(G.lv); G.lv++; G.lvq++; } } } } G.gm = G.gm.filter(g => !g.dead);
@@ -271,7 +324,8 @@ const S = (() => {
     if (G.phase !== 'play') return; if (G.wt > 0) { G.wt -= dt; for (const e of G.es) if (!e.dead) { e.dead = 2; G.ev.push({ k: 'poof', x: e.x, y: e.y }); if (G.es.length % 9 === 0) break; } G.es = G.es.filter(e => !e.dead); G.eb = []; pickups(G, dt); if (G.phase === 'chest') G.phase = 'play'; if (G.wt <= 0) { G.phase = 'win'; G.wt = 0; } return; }
     G.t += dt; const s = G.st, m = hyp(G.mx, G.my); if (m > .08) { const k = Math.min(1, m) / m; G.fx = G.mx / m; G.fy = G.my / m; const v = 2.75 * s.speed * dt; G.x += G.mx * k * v; G.y += G.my * k * v; }
     if (G.inv > 0) G.inv -= dt; if (G.fever > 0) G.fever -= dt; if (G.mod !== 'ayuno') G.hp = Math.min(s.hp, G.hp + s.regen * dt); if (G.ct > 0 && (G.ct -= dt) <= 0) G.combo = 0;
-    const h0 = G.hp; if (G.mod === 'chancla') G.chan = 0; if (G.mod && !G.modok && G.t >= MOD[G.mod].g) { G.modok = 1; G.ev.push({ k: 'modok' }); } regrid(G); arms(G, dt); shots(G, dt); foes(G, dt); if (G.phase !== 'play') return; director(G, dt); pickups(G, dt); if (G.mod === 'ayuno') G.hp = Math.min(G.hp, h0); if (G.phase === 'play' && G.lvq > 0) { G.phase = 'level'; G.off = offer(G); }
+    const h0 = G.hp; if (G.mod === 'chancla') G.chan = 0; if (G.mod && !G.modok && G.t >= MOD[G.mod].g) { G.modok = 1; G.ev.push({ k: 'modok' }); } regrid(G); arms(G, dt); shots(G, dt); foes(G, dt); if (G.phase !== 'play') return; director(G, dt); ultStep(G, dt); aliado(G, dt); if (G.map === 2) ofrenda(G, dt); pickups(G, dt); if (G.mod === 'ayuno') G.hp = Math.min(G.hp, h0); if (G.phase === 'play' && G.cmq > 0) { G.phase = 'chup'; const k = Object.keys(CM).filter(k => (G.cm[k] || 0) < CM[k][2]).sort(() => Math.random() - .5); G.cof = k.slice(0, 2); if (G.mod === 'chancla') { G.phase = 'play'; G.cmq = 0; } }
+    if (G.phase === 'play' && G.lvq > 0) { G.phase = 'level'; G.off = offer(G); }
   }
   // ---------- mejoras ----------
   const evoReady = G => G.w.filter(w => !w.ev && w.lv >= LW && G.p.some(p => p.k === W[w.k].ev.p));
@@ -300,6 +354,7 @@ const S = (() => {
     else if (o.k === 'taco') { if (G.mod !== 'ayuno') G.hp = Math.min(G.st.hp, G.hp + 35); } else G.coin += 15;
   }
   function choose(G, i) { if (i >= 0) apply(G, G.off[i]); G.lvq--; if (G.lvq > 0) G.off = offer(G); else { G.off = null; G.phase = 'play'; G.inv = Math.max(G.inv, .5); } }
+  function mejora(G, k) { G.cm[k] = (G.cm[k] || 0) + 1; G.cmq--; G.phase = G.cmq > 0 ? 'chup' : 'play'; G.inv = Math.max(G.inv, .6); }
   function reroll(G) { if (G.rr <= 0) return false; G.rr--; G.off = offer(G); return true; }
   function chest(G) { // devuelve lo que salió
     const got = [], ev = evoReady(G)[0]; if (ev) { const o = { t: 'e', k: ev.k }; apply(G, o); got.push(o); } else { const id = platos(G)[0]; if (id) { const o = { t: 'f', k: PL[id].a, k2: PL[id].b, id }; apply(G, o); got.push(o); } } const r = Math.random() / G.st.luck, n = G.cv > 1 ? 3 : r < .07 ? 5 : r < .3 ? 3 : 1;
@@ -310,9 +365,9 @@ const S = (() => {
     const n = w.c[o.lv - 1] - w.c[o.lv - 2], a = []; if (n) a.push('+' + n + ' ' + (n > 1 ? w.u + 's' : w.u)); a.push('+' + Math.round(27 / (1 + .27 * (o.lv - 2))) + '% de daño'); a.push(w.cd ? 'más seguido' : 'más área'); return a.join(', ');
   }
   const after = G => { G.phase = 'play'; G.after = 1; G.nb = G.t + 60; G.bi = 3; G.inv = 2; };
-  const slim = G => ({ t: G.t, hero: G.hero, pic: G.pic, w: G.w.map(w => ({ k: w.k, lv: w.lv, ev: w.ev, pl: w.pl, sec: w.sec })), p: G.p, tr: G.tr, ant: G.ant, pls: G.pls, newPl: G.newPl, mp: G.mp, hp: G.hp, lv: G.lv, xp: G.xp, kills: G.kills, best: G.best, coin: G.coin, chan: G.chan, cu: G.cu, evos: G.evos, newEvo: G.newEvo, bk: G.bk, bi: G.es.some(e => E[e.k].boss) && !G.after ? G.bi - 1 : G.bi, rr: G.rr, rev: G.rev, won: G.won, map: G.map, mod: G.mod, modok: G.modok, limpio: G.limpio, paid: G.paid, after: G.after, nb: G.nb, by: G.by, hurtBy: G.hurtBy, lvq: G.lvq });
-  function revive(o, s) { const G = newRun({ ...o, hero: s.hero, pic: s.pic, map: s.map, mod: s.mod }); Object.assign(G, JSON.parse(JSON.stringify(s))); G.tr ||= {}; G.ant ||= []; G.newPl ||= []; G.pls ||= 0; G.w.forEach(w => { w.cd = .3; w.hits = {}; }); firmas(G); stats(G); G.hp = Math.max(s.hp, 25); G.inv = 2; return G; }
+  const slim = G => ({ t: G.t, hero: G.hero, pic: G.pic, w: G.w.map(w => ({ k: w.k, lv: w.lv, ev: w.ev, pl: w.pl, sec: w.sec })), p: G.p, tr: G.tr, ant: G.ant, pls: G.pls, newPl: G.newPl, mp: G.mp, cm: G.cm, cs: G.cs, mae: G.mae, dt: G.dt, alT: G.alT, al: G.al && !G.al.w ? { ...G.al } : null, hp: G.hp, lv: G.lv, xp: G.xp, kills: G.kills, best: G.best, coin: G.coin, chan: G.chan, cu: G.cu, evos: G.evos, newEvo: G.newEvo, bk: G.bk, bi: G.es.some(e => E[e.k].boss) && !G.after ? G.bi - 1 : G.bi, rr: G.rr, rev: G.rev, won: G.won, map: G.map, mod: G.mod, modok: G.modok, limpio: G.limpio, paid: G.paid, after: G.after, nb: G.nb, by: G.by, hurtBy: G.hurtBy, lvq: G.lvq });
+  function revive(o, s) { const G = newRun({ ...o, hero: s.hero, pic: s.pic, map: s.map, mod: s.mod }); Object.assign(G, JSON.parse(JSON.stringify(s))); G.tr ||= {}; G.ant ||= []; G.newPl ||= []; G.pls ||= 0; G.cm ||= {}; G.cs ||= { n: 0, k: 0 }; if (G.al) { G.al.x = .8; G.al.y = 0; } else G.alT = Math.min(G.alT ?? 20, 40); if (G.pic >= 5 && G.bk.ultima && !G.bk.dueno && !G.after) G.dt = 4; G.w.forEach(w => { w.cd = .3; w.hits = {}; }); firmas(G); stats(G); G.hp = Math.max(s.hp, 25); G.inv = 2; return G; }
 
-  return { PL, TR, ANT, gira, slots, MOD, MAPS, W, P, HERO, LIB, RETO, E, PIC, END, LW, LP, MAXW, MAXP, need, newRun, step, near, hpT, choose, reroll, chest, desc, chancla, after, slim, revive, orbN, orbR, wa, offer, stats, spawn, evoReady, apply, drop };
+  return { PREM, CH, CM, RK, RKT, ultD, ultF, ultR, mejora, off, PL, TR, ANT, gira, slots, MOD, MAPS, W, P, HERO, LIB, RETO, E, PIC, END, LW, LP, MAXW, MAXP, need, newRun, step, near, hpT, choose, reroll, chest, desc, chancla, after, slim, revive, orbN, orbR, wa, offer, stats, spawn, evoReady, apply, drop };
 })();
 if (typeof module !== 'undefined') module.exports = S;
