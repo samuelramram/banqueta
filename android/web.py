@@ -1,6 +1,6 @@
-# python3 web.py N : compila ../banqueta a app/assets con la version N y su lista.txt
+# python3 android/web.py N : compila juego/ en web/ con la version N y su lista.txt
 import sys,subprocess,hashlib,os,re
-v=int(sys.argv[1]); A='/home/claude/apk/app/assets/'; S='/home/claude/banqueta/'
+v=int(sys.argv[1]); R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'; A=R+'web/'; S=R+'juego/'
 for f in ['sim','art','sound','game']: subprocess.run(['npx','esbuild',S+f+'.js','--target=chrome74','--outfile='+A+f+'.js','--allow-overwrite','--log-level=error'],check=True,cwd='/home/claude/apk')
 h=open(A+'index.html').read(); old=h; b=open(S+'index.html').read()
 poly=re.search(r'<script>if\(!CanvasRendering.*?</script>',old,re.S).group(0); css=re.search(r'<style>@font-face.*?</style>',old,re.S).group(0)

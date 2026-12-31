@@ -1080,6 +1080,10 @@ var _a, _b, _c, _d;
       if (M.coin < c) return;
       M.coin -= c;
       M.lib[k] = (M.lib[k] || 0) + 1;
+      LG.gas += c;
+      LG.buy.push(k + M.lib[k] + "@" + M.runs);
+      if (LG.buy.length > 60) LG.buy.shift();
+      saveL();
       saveM();
       Snd.init();
       Snd.play("coin");
@@ -1102,6 +1106,7 @@ var _a, _b, _c, _d;
     const c = Math.floor(G.coin + (G.won ? 150 + G.pic * 60 : 0)) - (G.paid || 0);
     M.coin += c;
     G.paid = (G.paid || 0) + c;
+    anota2(win, c);
     const nb = G.t > M.bt && M.runs > 1;
     M.bt = Math.max(M.bt, G.t);
     M.bk = Math.max(M.bk, G.kills);
@@ -1127,7 +1132,7 @@ var _a, _b, _c, _d;
     saveM();
     killR();
     const cl = Object.keys(RETO).filter((r) => !M.reto[r]).map((r) => [r, RETO[r].f(G)]).sort((a, b) => b[1] - a[1]).slice(0, 2), top = Object.entries(G.by).sort((a, b) => b[1] - a[1]).slice(0, 5), mx = ((_a2 = top[0]) == null ? void 0 : _a2[1]) || 1, K = G.killer, buy = Object.keys(LIB).filter((k) => (M.lib[k] || 0) < LIB[k].m).sort((a, b) => pr(a) - pr(b))[0];
-    open(`<h2>${win ? "\xA1Amaneci\xF3 y sigues en pie, cabr\xF3n!" : pick(["Ya vali\xF3 verga", "Se te apag\xF3 el comal", "Te barrieron la banqueta"])}</h2><p>${win ? G.pic >= 5 ? "Le ganaste al Due\xF1o del Local. Se acab\xF3 la renta: el puesto ya es tuyo." : "Las 6 de la ma\xF1ana. Ya huele a tamal y la calle es tuya." : `Aguantaste hasta las ${clk(G.t)}${nb ? ", <b>tu mejor noche</b>" : ""}. Te tumb\xF3 <b>${E[K].n.replace(/^(El|La|Los) /, (q) => q.toLowerCase())}</b>. ${E[K].tip || ""}`}</p><div class="st"><div><span>Tiempo</span><span>${dur(G.t)}</span></div><div><span>Tumbados</span><span>${G.kills}</span></div><div><span>Mejor combo</span><span>${G.best}</span></div>${G.mod ? `<div><span>Reto: ${MOD[G.mod].n}</span><span>${G.modok ? "\xA1Cumplido!" : "Falt\xF3 llegar a las " + clk(MOD[G.mod].g)}</span></div>` : ""}${G.cs.n ? `<div><span>${CH[G.hero][0]} \xD7${G.cs.n}</span><span>${G.cs.k} tumbados</span></div>` : ""}${G.al && !G.al.w ? `<div><span>${G.al.n}</span><span>${RK[G.al.rk][0]}</span></div>` : ""}${G.pls ? `<div><span>Platillos servidos</span><span>${G.pls}</span></div>` : ""}<div><span>Feria ganada</span><span>+$${c}</span></div></div>${win ? '<button id="b2" class="ro">Seguir al After</button>' : ""}<div class="row"><button id="b1" class="go">Otra y ya</button><button id="b3">Libreta $${Math.floor(M.coin)}${buy && M.coin >= pr(buy) ? ": te alcanza" : ""}</button><button id="b0">Portada</button></div>
+    open(`<h2>${win ? "\xA1Amaneci\xF3 y sigues en pie, cabr\xF3n!" : pick(["Ya vali\xF3 verga", "Se te apag\xF3 el comal", "Te barrieron la banqueta"])}</h2><p>${win ? G.pic >= 5 ? "Le ganaste al Due\xF1o del Local. Se acab\xF3 la renta: el puesto ya es tuyo." : "Las 6 de la ma\xF1ana. Ya huele a tamal y la calle es tuya." : `Aguantaste hasta las ${clk(G.t)}${nb ? ", <b>tu mejor noche</b>" : ""}. Te tumb\xF3 <b>${E[K].n.replace(/^(El|La|Los) /, (q) => q.toLowerCase())}</b>. ${E[K].tip || ""}`}</p><div class="st"><div><span>Tiempo</span><span>${dur(G.t)}</span></div><div><span>Tumbados</span><span>${G.kills}</span></div><div><span>Mejor combo</span><span>${G.best}</span></div>${G.mod ? `<div><span>Reto: ${MOD[G.mod].n}</span><span>${G.modok ? "\xA1Cumplido!" : "Falt\xF3 llegar a las " + clk(MOD[G.mod].g)}</span></div>` : ""}${G.cs.n ? `<div><span>${CH[G.hero][0]} \xD7${G.cs.n}</span><span>${G.cs.k} tumbados</span></div>` : ""}${G.al && !G.al.w ? `<div><span>${G.al.n}</span><span>${RK[G.al.rk][0]}</span></div>` : ""}${G.pls ? `<div><span>Platillos servidos</span><span>${G.pls}</span></div>` : ""}<div><span>Feria ganada</span><span>+$${c}</span></div></div>${win ? '<button id="b2" class="ro">Seguir al After</button>' : ""}<div class="row"><button id="b1" class="go">Otra y ya</button><button id="b3">Libreta $${Math.floor(M.coin)}${buy && M.coin >= pr(buy) ? ": te alcanza" : ""}</button><button id="b0">Portada</button></div><button id="b8">Copiar reporte</button>
 ${prz && G.pic ? `<div class="rc" style="background:var(--ma);color:var(--ink)"><span><b>\xA1Premio de Picor ${G.pic}!</b>${prz}</span></div>` : ""}${ns ? `<p><b>+${ns} ${ns > 1 ? "estrellas" : "estrella"}</b> para ${HERO[G.hero].n}. Llevas ${nst()} de 30.</p>` : ""}${nu.length ? '<div class="list">' + nu.map((r) => `<div class="rc" style="background:var(--ro)"><span><b>\xA1Reto! ${RETO[r].t}</b>${RT(r)}</span></div>`).join("") + "</div>" : ""}<div class="list">${top.map(([k, v]) => {
       var _a3;
       return `<div class="rc"><canvas data-i="${W[k] ? k : k === "chancla" ? "abuela" : k === "ardor" ? "habanera" : k === "torito" ? "torito" : k === "plato" ? "cohete" : k === "chalan" ? "limon" : "vela"}"></canvas><span><b>${W[k] ? ((_a3 = G.w.find((w2) => w2.k === k)) == null ? void 0 : _a3.ev) ? W[k].ev.n : W[k].n : NM[k] || k}</b><div class="pg"><div style="width:${v / mx * 100}%"></div></div></span></div>`;
@@ -1151,6 +1156,39 @@ ${prz && G.pic ? `<div class="rc" style="background:var(--ma);color:var(--ink)">
       S.after(G);
       close();
     }));
+    on("b8", g(() => copiaR($("b8"))));
+  }, anota2 = function(win, c) {
+    const q = /* @__PURE__ */ new Date(), z = (n) => String(n).padStart(2, "0"), e = { v: window.__VER || 0, d: `${z(q.getMonth() + 1)}-${z(q.getDate())} ${z(q.getHours())}:${z(q.getMinutes())}`, win: win ? 1 : 0, af: G.t > S.END + 1 ? 1 : 0, h: G.hero, pic: G.pic, map: MAPS[G.map].n, mod: G.mod || "", t: Math.round(G.t), lv: G.lv, k: G.kills, b: G.best, c: (G.lgc || 0) + c, kr: win ? "" : G.killer, hc: G.hc || 0, hb: { ...G.hurtBy }, by: { ...G.by }, w: G.w.filter((w2) => !w2.sec).map((w2) => w2.k + (w2.pl ? "+" + w2.pl : w2.ev ? " evo" : w2.lv)), p: G.p.map((p) => p.k + p.lv), tr: { ...G.tr }, cm: { ...G.cm }, ch: [G.cs.n, G.cs.k], al: G.al && !G.al.w ? RK[G.al.rk][0] : "", fps: Math.round(fN / (fS || 1)), lag: fL };
+    if (G.lgd) LG.log.pop();
+    G.lgd = 1;
+    G.lgc = e.c;
+    LG.gan += c;
+    if (!win) {
+      LG.die[e.kr] = (LG.die[e.kr] || 0) + 1;
+    }
+    LG.log.push(e);
+    if (LG.log.length > 15) LG.log.shift();
+    saveL();
+  }, reporte2 = function() {
+    const L = LG.log.slice().reverse(), ua = navigator.userAgent, md = (k) => {
+      const a = LG.log.map((x2) => x2[k]).sort((a2, b) => a2 - b);
+      return a.length ? a[a.length >> 1] : 0;
+    };
+    return [
+      "REPORTE BANQUETA",
+      `versi\xF3n ${window.__VER || "artefacto"} | ${innerWidth}x${innerHeight} a ${devicePixelRatio}x | ${(ua.match(/Android [^;)]*|iPhone OS \S+|Windows NT \S+|Mac OS X \S+/) || ["?"])[0]} | Chrome ${(ua.match(/Chrome\/(\d+)/) || [0, "?"])[1]}`,
+      `noches ${M.runs}, mejor ${dur(M.bt)}, m\xE1s tumbados ${M.bk}, Picor abierto ${M.pic}, estrellas ${nst()}/30, estampas ${M.est}, Due\xF1o ${M.due ? "vencido" : "pendiente"}`,
+      `feria: traigo $${Math.floor(M.coin)}, ganada $${LG.gan}, gastada $${LG.gas} (desde que existe este reporte)`,
+      `Libreta: ${li(M.lib)}`,
+      `compras (mejora@noche): ${LG.buy.join(" ") || "nada"}`,
+      `recetas ${Object.keys(M.known).length}/${Object.keys(W).length}, platillos ${Object.keys(M.plat).length}, retos ${Object.keys(M.reto).length}/${Object.keys(RETO).length}`,
+      `me mata: ${li(LG.die)}`,
+      `\xFAltimas ${L.length}: mediana ${dur(md("t"))}, nivel ${md("lv")}, ${md("k")} tumbados, $${md("c")}`,
+      "",
+      ...L.map((x2) => `${x2.d} v${x2.v} ${x2.win ? "GAN\xD3" : "muri\xF3 por " + x2.kr}${x2.af ? " en After" : ""} | ${x2.h} Picor ${x2.pic}, ${x2.map}${x2.mod ? ", reto " + x2.mod : ""} | ${dur(x2.t)}, nivel ${x2.lv}, ${x2.k} tumbados, combo ${x2.b}, $${x2.c} | armas: ${x2.w.join(", ")} | ingredientes: ${x2.p.join(", ") || "nada"} | da\xF1o hecho: ${li(x2.by)} | da\xF1o recibido (${x2.hc} golpes): ${li(x2.hb)} | chanclazo ${x2.ch[0]}, tumb\xF3 ${x2.ch[1]}${Object.keys(x2.cm).length ? " (" + li(x2.cm) + ")" : ""}${Object.keys(x2.tr).length ? " | tratos: " + li(x2.tr) : ""}${x2.al ? " | chal\xE1n " + x2.al : ""} | ${x2.fps} fps, ${x2.lag} trabones`),
+      "",
+      "errores: " + (LG.err.join(" // ") || "ninguno")
+    ].join("\n");
   }, code2 = function() {
     const s = btoa(unescape(encodeURIComponent(JSON.stringify(M))));
     return "BANQUETA1." + s;
@@ -1180,7 +1218,7 @@ ${prz && G.pic ? `<div class="rc" style="background:var(--ma);color:var(--ink)">
       return null;
     }
   }, mas2 = function() {
-    open(`<h2>M\xE1s</h2><div class="row"><button id="b1">Sonido: ${M.snd ? "s\xED" : "no"}</button><button id="b2">Cumbia: ${M.mus ? "s\xED" : "no"}</button><button id="b5">N\xFAmeros: ${M.num ? "s\xED" : "no"}</button></div><h2 style="font-size:22px">Pasar tu avance</h2><p>Copia tu c\xF3digo aqu\xED y p\xE9galo en el otro cel o en la app.</p><button id="b6" class="ro">Copiar mi c\xF3digo</button><textarea id="cd" rows="3" placeholder="Pega aqu\xED un c\xF3digo" style="width:100%;font-size:16px;border-radius:12px;padding:10px;background:#1b0716;color:#fff6df;border:2px solid #5c2350;user-select:text;-webkit-user-select:text"></textarea><button id="b7">Cargar c\xF3digo</button><p id="ms" role="status"></p>${window.__VER ? "<p>Versi\xF3n " + window.__VER + "</p>" : ""}<button id="b0" data-esc="1" class="go">Volver</button>`);
+    open(`<h2>M\xE1s</h2><div class="row"><button id="b1">Sonido: ${M.snd ? "s\xED" : "no"}</button><button id="b2">Cumbia: ${M.mus ? "s\xED" : "no"}</button><button id="b5">N\xFAmeros: ${M.num ? "s\xED" : "no"}</button></div><h2 style="font-size:22px">Pasar tu avance</h2><p>Copia tu c\xF3digo aqu\xED y p\xE9galo en el otro cel o en la app.</p><button id="b6" class="ro">Copiar mi c\xF3digo</button><textarea id="cd" rows="3" placeholder="Pega aqu\xED un c\xF3digo" style="width:100%;font-size:16px;border-radius:12px;padding:10px;background:#1b0716;color:#fff6df;border:2px solid #5c2350;user-select:text;-webkit-user-select:text"></textarea><button id="b7">Cargar c\xF3digo</button><p id="ms" role="status"></p><h2 style="font-size:22px">Reporte t\xE9cnico</h2><p>Tus \xFAltimas 15 noches: armas, da\xF1o, qu\xE9 te mata, feria y datos del cel. C\xF3pialo y p\xE9gaselo a Claudio.</p><button id="b8" class="ro">Copiar reporte</button>${window.__VER ? "<p>Versi\xF3n " + window.__VER + "</p>" : ""}<button id="b0" data-esc="1" class="go">Volver</button>`);
     const tg = (id, k) => on(id, () => {
       M[k] = !M[k];
       Snd.set(M.snd, M.mus);
@@ -1191,6 +1229,7 @@ ${prz && G.pic ? `<div class="rc" style="background:var(--ma);color:var(--ink)">
     tg("b2", "mus");
     tg("b5", "num");
     on("b0", back);
+    on("b8", () => copiaR($("b8")));
     const ms = (t) => $("ms").textContent = t;
     on("b6", async () => {
       const c = code2();
@@ -1270,6 +1309,7 @@ ${prz && G.pic ? `<div class="rc" style="background:var(--ma);color:var(--ink)">
       title2();
     });
   }, begin2 = function() {
+    fN = fS = fL = 0;
     pa = [];
     tx = [];
     rg = [];
@@ -1323,8 +1363,13 @@ ${prz && G.pic ? `<div class="rc" style="background:var(--ma);color:var(--ink)">
     }
   }, loop2 = function(now) {
     requestAnimationFrame(loop2);
-    const dt = Math.min(0.05, (now - lt) / 1e3 || 0);
+    const rw2 = (now - lt) / 1e3 || 0, dt = Math.min(0.05, rw2);
     lt = now;
+    if (G && !paused && rw2 < 1) {
+      fN++;
+      fS += rw2;
+      if (rw2 > 0.045) fL++;
+    }
     if (!$("title").hidden) {
       if (now - pT > (RM ? 1e9 : 50) || !pT) {
         pT = now;
@@ -1383,7 +1428,7 @@ ${prz && G.pic ? `<div class="rc" style="background:var(--ma);color:var(--ink)">
       }
     }
   };
-  var size = size2, drain = drain2, draw = draw2, tag = tag2, level = level2, chup = chup2, evolved = evolved2, served = served2, chest = chest2, menu = menu2, book = book2, lib = lib2, estre = estre2, retos = retos2, end = end2, code = code2, uncode = uncode2, mas = mas2, noche = noche2, title = title2, begin = begin2, run = run2, hud = hud2, loop = loop2;
+  var size = size2, drain = drain2, draw = draw2, tag = tag2, level = level2, chup = chup2, evolved = evolved2, served = served2, chest = chest2, menu = menu2, book = book2, lib = lib2, estre = estre2, retos = retos2, end = end2, anota = anota2, reporte = reporte2, code = code2, uncode = uncode2, mas = mas2, noche = noche2, title = title2, begin = begin2, run = run2, hud = hud2, loop = loop2;
   const $ = (i) => document.getElementById(i), RM = matchMedia("(prefers-reduced-motion:reduce)").matches, TAU = Math.PI * 2, { W, P, HERO, LIB, RETO, E, MOD, MAPS, PL, TR, ANT, PREM, CH, CM, RK, RKT } = S, pick = (a) => a[Math.random() * a.length | 0], hyp = Math.hypot;
   const ls = { get(k) {
     try {
@@ -1574,6 +1619,42 @@ ${prz && G.pic ? `<div class="rc" style="background:var(--ma);color:var(--ink)">
     const m = 180 + Math.min(180, t / S.END * 180);
     return (m / 60 | 0) + ":" + String(m % 60 | 0).padStart(2, "0");
   }, dur = (t) => (t / 60 | 0) + ":" + String(t % 60 | 0).padStart(2, "0");
+  const LG = Object.assign({ log: [], err: [], by: {}, die: {}, gan: 0, gas: 0, buy: [] }, ls.get("ub-log")), saveL = () => ls.set("ub-log", LG);
+  let fN = 0, fS = 0, fL = 0;
+  addEventListener("error", (e) => {
+    LG.err.push(`${e.message} @${(e.filename || "").split("/").pop()}:${e.lineno}`.slice(0, 160));
+    if (LG.err.length > 6) LG.err.shift();
+    saveL();
+  });
+  const li = (o) => Object.keys(o).filter((k) => Math.round(o[k])).sort((a, b) => o[b] - o[a]).map((k) => `${k} ${Math.round(o[k])}`).join(", ") || "nada";
+  const copiaR = (b) => {
+    const t = reporte2(), ok = () => b.textContent = "Copiado. P\xE9galo en el chat", no = () => {
+      const a = document.createElement("textarea");
+      a.value = t;
+      a.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+      document.body.appendChild(a);
+      a.select();
+      let y = false;
+      try {
+        y = document.execCommand("copy");
+      } catch {
+      }
+      if (y) {
+        a.remove();
+        return ok();
+      }
+      a.style.cssText = "width:100%;min-height:40vh;font-size:16px;user-select:text;-webkit-user-select:text";
+      a.readOnly = true;
+      b.after(a);
+      a.select();
+      b.textContent = "Selecciona y copia el texto de abajo";
+    };
+    try {
+      navigator.clipboard.writeText(t).then(ok, no);
+    } catch {
+      no();
+    }
+  };
   const back = () => {
     $("ov").hidden = true;
     title2();
